@@ -46,9 +46,15 @@ private struct GeneralPage: View {
     }
 }
 
-private struct GooglePage: View {
+struct GooglePage: View {
     @Bindable private var prefs = Prefs.shared
     private var google: GoogleFonts { .shared }
+    private var keyNote: LocalizedStringResource {
+        if google.problem == nil, !google.families.isEmpty { return "The public list works, so this key isn’t used right now. You can delete it." }
+        return "Only for when the public list can’t be loaded. The key is free, you need a Google account for it."
+    }
+    /// Nobody needs a key as long as Google's public list works, so there is no question about one.
+    static var showsKey: Bool { !Prefs.shared.googleKey.isEmpty || GoogleFonts.shared.problem != nil }
     var body: some View {
         PartPage("Google Fonts") {
             PartCard("Downloads") {
@@ -57,13 +63,23 @@ private struct GooglePage: View {
                     Button("Remove Unused") { google.remove(google.unused) }.disabled(google.unused.isEmpty)
                 } label: { Text("Unused Downloads"); Text(google.unused.isEmpty ? "Every download is active, a favorite or in a collection." : "\(google.unused.count) families, \(google.size(google.unused))") }.partSpot("unused")
             }
-            PartCard("Catalog", note: "FastFont loads the public list of Google Fonts once a day. No account is needed.") {
+            PartCard("Catalog", note: google.problem == nil ? "This works right away, without an account or a key. FastFont loads the public list of Google Fonts once a day." : nil) {
                 LabeledContent {
                     if google.isLoading { PartStatus("Loading…", .busy) } else { if google.problem != nil { PartStatus("Can’t be reached", .problem) }; Button("Refresh") { Task { await google.refresh(); Browser.shared.refresh() } } }
                 } label: { Text(google.families.isEmpty ? "Not loaded yet" : "\(google.families.count) families"); if let day = google.fetched { Text("Last loaded: \(PartDate.recent(day))") } }.partSpot("catalog")
-                LabeledContent {
-                    SecureField("API key", text: $prefs.googleKey, prompt: Text("Not needed")).textFieldStyle(.roundedBorder).multilineTextAlignment(.leading).labelsHidden().frame(width: 200)
-                } label: { Text("API Key"); Text("Only as a way out if the public list ever stops working.") }.partSpot("key")
+            }
+            if Self.showsKey {
+                PartCard("Your Own Key", note: keyNote) {
+                    LabeledContent {
+                        SecureField("API key", text: $prefs.googleKey, prompt: Text("Paste it here")).textFieldStyle(.roundedBorder).multilineTextAlignment(.leading).labelsHidden().frame(width: 200)
+                        if !prefs.googleKey.isEmpty { Button("Delete") { prefs.googleKey = "" } }
+                    } label: { Text("API Key") }.partSpot("key")
+                    if prefs.googleKey.isEmpty {
+                        LabeledContent {
+                            Button("Open Google’s Page") { NSWorkspace.shared.open(URL(string: "https://developers.google.com/fonts/docs/developer_api#APIKey")!) }
+                        } label: { Text("How to get one"); Text("1. Open the page and click Get a Key.\n2. Choose a project or make a new one.\n3. Copy the key, paste it above and press Refresh.") }
+                    }
+                }
             }
         }
     }
@@ -107,8 +123,7 @@ enum Entries {
          PartEntry(.ready("Google Fonts"), page: "google", also: "web fonts, provider, Schriften laden"),
          PartEntry("Files", page: "google", section: "Downloads", also: "variable, static, weights, statisch, variabel", spot: "files"),
          PartEntry("Unused Downloads", page: "google", section: "Downloads", also: "clear, clean, delete, trash, disk space, löschen, aufräumen, Papierkorb, Speicherplatz", spot: "unused"),
-         PartEntry("Catalog", page: "google", section: "Catalog", also: "refresh, reload, list, aktualisieren, Liste", spot: "catalog"),
-         PartEntry("API Key", page: "google", section: "Catalog", also: "token, access, Schlüssel, Zugang", spot: "key"),
+         PartEntry("Catalog", page: "google", section: "Catalog", also: "refresh, reload, list, API key, account, aktualisieren, Liste, Schlüssel, Konto", spot: "catalog"),
          PartEntry("Folders", page: "folders", also: "location, path, storage, Speicherort, Pfad"),
          PartEntry("Active Fonts", page: "folders", section: "Active Fonts", also: "activation folder, Library, aktive Schriften", spot: "activation"),
          PartEntry("Google Fonts Folder", page: "folders", section: "Downloads", also: "provider folder, Ordner", spot: "provider"),
@@ -118,7 +133,8 @@ enum Entries {
     private static var about: [PartEntry] {
         func entry(_ english: String, _ german: String, page: String = "about", _ also: String, spot: String? = nil) -> PartEntry { PartEntry(.ready(partSay(english, german)), page: page, also: "\(also), \(english), \(german)", spot: spot) }
         let updates = Updater.shared.isThere ? [entry("Updates", "Updates", "new version, check now, neue Version, aktualisieren", spot: "updates"), entry("Check Automatically", "Automatisch suchen", "updates, notices, Hinweise", spot: "updates.automatic")] : []
-        return updates + [entry("About", "Über", "version, info, Information"), entry("Quit FastFont", "FastFont beenden", "exit, close, stop, schliessen", spot: "quit"),
+        let key = GooglePage.showsKey ? [PartEntry("API Key", page: "google", section: "Your Own Key", also: "token, access, Schlüssel, Zugang", spot: "key")] : []
+        return key + updates + [entry("About", "Über", "version, info, Information"), entry("Quit FastFont", "FastFont beenden", "exit, close, stop, schliessen", spot: "quit"),
                 entry("Privacy", "Datenschutz", page: "about/privacy", "data, tracking, Daten"), entry("Help and Feedback", "Hilfe und Feedback", "support, bug, contact, Fehler, Kontakt", spot: "support"),
                 entry("What’s New", "Was ist neu", "release notes, changelog, Neuigkeiten, Versionen", spot: "news")]
     }

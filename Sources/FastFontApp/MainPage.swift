@@ -13,12 +13,12 @@ struct MainPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            title
+            title.zIndex(1)
             if browser.place == .playground { ComparePage() } else {
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
-                        if hasControls { Controls().padding(.horizontal, GridView.edge).padding(.bottom, 10); Notes().padding(.horizontal, GridView.edge) }
-                        list
+                        if hasControls { VStack(spacing: 0) { Controls().padding(.bottom, 10); Notes() }.padding(.horizontal, GridView.edge).zIndex(1) }
+                        list.padding(.top, reaches ? -SoftEdge.reach : 0)
                     }
                     .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
                     if prefs.showsInspector, width >= Self.inspectorRoom, hasControls { InspectorEdge(); Inspector().frame(width: min(prefs.inspectorWidth, width - 340)) }
@@ -55,6 +55,8 @@ struct MainPage: View {
         return prefs.byFamily || browser.isGoogle ? String(localized: "\(browser.items.count) families") : String(localized: "\(browser.items.count) styles")
     }
 
+    /// Only the grid goes on behind the controls.
+    private var reaches: Bool { library.isLoaded && hasControls && !browser.items.isEmpty && prefs.mode == .grid }
     @ViewBuilder private var list: some View {
         let google = GoogleFonts.shared
         if !library.isLoaded { Color.clear }

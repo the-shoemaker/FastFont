@@ -95,6 +95,7 @@ struct FontGrid: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let c = context.coordinator, view = GridView(), layout = NSCollectionViewFlowLayout(), scroll = SoftScroll()
+        scroll.reaches = true
         layout.minimumInteritemSpacing = GridView.gap; layout.minimumLineSpacing = GridView.gap; layout.sectionInset = NSEdgeInsets(top: 6, left: GridView.edge, bottom: 24, right: GridView.edge)
         view.collectionViewLayout = layout
         view.register(FontCell.self, forItemWithIdentifier: FontCell.id)
@@ -120,7 +121,7 @@ struct FontGrid: NSViewRepresentable {
             let new = c.browser.items, same = new.count == c.items.count && zip(new, c.items).allSatisfy { $0.id == $1.id }
             c.items = new; c.version = version
             if !same { view.reloadData() }
-            if c.turn != turn { c.turn = turn; if !same || view.visibleRect.minY > 0 { view.scroll(.zero) } }
+            if c.turn != turn { c.turn = turn; if !same || scroll.contentView.bounds.minY > -SoftEdge.reach { view.scroll(NSPoint(x: 0, y: -SoftEdge.reach)) } }
         }
         if resized { view.collectionViewLayout?.invalidateLayout(); if let middle, middle.item < c.items.count { view.layoutSubtreeIfNeeded(); view.scrollToItems(at: [middle], scrollPosition: .centeredVertically) } }
         let wanted = Set(c.items.indices.lazy.filter { selection.contains(c.items[$0].id) }.map { IndexPath(item: $0, section: 0) })
@@ -156,7 +157,7 @@ final class GridView: NSCollectionView {
     private func point() {
         guard let window, window.isKeyWindow else { return light(nil) }
         let at = convert(window.mouseLocationOutsideOfEventStream, from: nil)
-        light(visibleRect.contains(at) ? indexPathForItem(at: at).flatMap { item(at: $0) as? FontCell } : nil)
+        light(visibleRect.contains(at) && at.y > visibleRect.minY + SoftEdge.closed ? indexPathForItem(at: at).flatMap { item(at: $0) as? FontCell } : nil)
     }
     func light(_ cell: FontCell?) { guard lit !== cell else { return }; lit?.isLit = false; lit = cell; cell?.isLit = true }
 

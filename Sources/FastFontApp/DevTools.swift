@@ -26,11 +26,15 @@ enum DevTools {
     private static var begun = Date()
 
     static func start() -> Bool {
-        guard Place.test != nil, env["FASTFONT_SHOTS"] != nil || env["FASTFONT_FLOW"] != nil || env["FASTFONT_SPEED"] != nil || env["FASTFONT_UPDATE"] != nil else { return false }
-        NSApp.setActivationPolicy(.accessory)
+        guard Place.test != nil, env["FASTFONT_SHOTS"] != nil || env["FASTFONT_FLOW"] != nil || env["FASTFONT_SPEED"] != nil || env["FASTFONT_UPDATE"] != nil || env["FASTFONT_CLICKS"] != nil else { return false }
+        // FASTFONT_REAL=1: ordinary windows in front and an active app, for what depends on that. Better not on a Mac somebody is using.
+        let isReal = env["FASTFONT_REAL"] != nil
+        if isReal { NSApp.activate(ignoringOtherApps: true) } else { NSApp.setActivationPolicy(.accessory) }
         let behind: (NSWindow) -> Void = { w in w.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)) - 1); w.collectionBehavior = [.canJoinAllSpaces]; w.orderFrontRegardless() }
-        MainWindow.kind = TestWindow.self; MainWindow.present = behind; DetailsWindow.present = behind; Tips.present = behind
-        AppSettings.window = AppSettings.make(TestWindow.self); AppSettings.window.present = behind
+        if !isReal {
+            MainWindow.kind = TestWindow.self; MainWindow.present = behind; DetailsWindow.present = behind; Tips.present = behind
+            AppSettings.window = AppSettings.make(TestWindow.self); AppSettings.window.present = behind
+        }
         Ask.answer = true; begun = Date()
         MainWindow.shared.show()
         Task {
@@ -39,7 +43,8 @@ enum DevTools {
             print("open: \(ms(begun)) ms, \(memory()) MB, \(Library.shared.fonts.faces.count) styles, \(Library.shared.fonts.families.count) families, \(Library.shared.active.count) files on")
             await Browser.shared.settled()
             if let to = env["FASTFONT_SHOTS"] { if let fonts = env["FASTFONT_DEMO"] { await readme(to, fonts) } else { await pictures(to) } }
-            if env["FASTFONT_FLOW"] != nil { await flow() }
+            if env["FASTFONT_CLICKS"] != nil { await clicks() }
+            if env["FASTFONT_FLOW"] != nil { await flow(); await clicks() }
             if env["FASTFONT_UPDATE"] != nil { await update(); return }
             if env["FASTFONT_SPEED"] != nil { await speed() }
             print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); exit(failed == 0 ? 0 : 1)
@@ -124,6 +129,7 @@ enum DevTools {
             }
             if only == nil || only!.contains(l + "tip") { Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 30, height: 30), .bottom, false, AnyView(TipWord(text: Text("Styles, glyphs, features and license"), keys: "↩"))); await at(l + "tip", Tips.shared.window, 0.6) {}; Tips.shared.hide() }
             if only == nil || only!.contains(l + "welcome") { Screens.shared.show(.welcome); let w = NSApp.windows.last { $0.title == "FastFont" && $0 !== main }; w?.level = main!.level; w?.orderFrontRegardless(); await at(l + "welcome", w, 1.2) {}; w?.close() }
+            await at(l + "compare-scrolled") { p.mode = .grid; b.compared = []; b.compare(Array(Library.shared.fonts.families.prefix(60).filter { $0.styles.count > 2 }.prefix(9).map { $0.styles[0].copies[0] })); await b.settled(); await wait(0.8); func all(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(all) }; if let s = main?.contentView.map(all)?.max(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }) { s.contentView.scroll(to: NSPoint(x: 0, y: 150)); s.reflectScrolledClipView(s.contentView) } }; b.compared = []
             await at(l + "many") { b.selection = Set(b.items.prefix(6).map(\.id)) }
             await at(l + "list") { p.mode = .list; b.selection = b.items.count > 3 ? [b.items[2].id] : [] }
             await at(l + "active") { p.mode = .grid; b.go(.active) }
@@ -208,6 +214,47 @@ enum DevTools {
         print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); fflush(stdout)
         // Not from in here: the app saves before it quits, and that would wait for this task forever.
         RunLoop.main.perform { NSApp.terminate(nil) }
+    }
+
+    /// Clicks the small button for details on a card like a mouse does, once and twice. The font's window has to end up in front.
+    /// Only with FASTFONT_REAL=1 the app is active, and only then a click brings its window forward.
+    private static func clicks() async {
+        guard let main = MainWindow.shared.window, let grid = find(GridView.self, in: main.contentView) else { return check("a grid to click in", false) }
+        Browser.shared.go(.all); await Browser.shared.settled(); await wait(0.3)
+        if let file = env["FASTFONT_POINT"] {
+            // A real click comes from outside, because macOS only reorders windows for those. The place for it goes into this file.
+            for name in ["one click", "one click with a tip", "two clicks", "again, it is open behind"] {
+                // Beside the button, not over it: a second click then hits the main window again.
+                if let s = NSScreen.main?.visibleFrame { main.setFrameOrigin(NSPoint(x: s.minX + 40, y: s.minY + 20)); DetailsWindow.origin = NSPoint(x: s.maxX - 870, y: s.maxY - 650) }
+                guard let cell = grid.visibleItems().compactMap({ $0 as? FontCell }).first(where: { $0.view.frame.minY > 100 }) else { return check("a card to click on", false) }
+                grid.light(cell); cell.view.layoutSubtreeIfNeeded(); await wait(0.1)
+                func all(_ v: NSView) -> [CardButton] { ((v as? CardButton).map { [$0] } ?? []) + v.subviews.flatMap(all) }
+                guard let button = all(cell.view).last, let screen = NSScreen.screens.first else { return check("the button for details", false) }
+                let at = main.convertToScreen(button.convert(button.bounds, to: nil))
+                if name.hasPrefix("from") { NSApp.deactivate(); await wait(0.4); print("      before: active \(NSApp.isActive), button there \(!(button.isHiddenOrHasHiddenAncestor))") }
+                try? "\(name)\n\(at.midX)\n\(screen.frame.maxY - at.midY)\n\(getpid())".write(toFile: file, atomically: true, encoding: .utf8)
+                _ = await until(8) { !FileManager.default.fileExists(atPath: file) }
+                func front() -> String { NSApp.orderedWindows.first { $0.isVisible && !($0 is NSPanel) } === main ? "main" : "details" }
+                check("\(name): the details are in front", front() == "details"); print("      active: \(NSApp.isActive), key: \(NSApp.keyWindow === main ? "main" : NSApp.keyWindow?.title ?? "none"), windows: \(NSApp.orderedWindows.filter(\.isVisible).count)")
+                if name == "two clicks" { main.makeKeyAndOrderFront(nil) } else { DetailsWindow.closeAll() }; await wait(0.2)
+            }
+            return
+        }
+        for (name, count, tip) in [("one click", 1, false), ("one click with a tip", 1, true), ("two clicks", 2, false)] {
+            guard let cell = grid.visibleItems().compactMap({ $0 as? FontCell }).first(where: { $0.view.frame.minY > 100 }) else { return check("a card to click on", false) }
+            grid.light(cell); cell.view.layoutSubtreeIfNeeded(); await wait(0.1)
+            func all(_ v: NSView) -> [CardButton] { ((v as? CardButton).map { [$0] } ?? []) + v.subviews.flatMap(all) }
+            guard let button = all(cell.view).last else { return check("the button for details", false) }
+            let at = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+            func post(_ kind: NSEvent.EventType, _ n: Int) { NSApp.postEvent(NSEvent.mouseEvent(with: kind, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: main.windowNumber, context: nil, eventNumber: n, clickCount: n, pressure: kind == .leftMouseDown ? 1 : 0)!, atStart: false) }
+            if tip { Tips.shared.enter(UUID(), button, .bottom, wait: 0, isCard: false, AnyView(TipWord(text: Text(verbatim: button.word), keys: nil))); await wait(0.25) }
+            for n in 1...count { post(.leftMouseDown, n); post(.leftMouseUp, n); await wait(0.12) }
+            await wait(0.35)
+            let order = NSApp.orderedWindows.filter { $0.isVisible && !($0 is NSPanel) }
+            check("\(name): the details are in front", order.first != nil && order.first !== main)
+            if env["FASTFONT_REAL"] != nil { print("      active: \(NSApp.isActive), key: \(NSApp.keyWindow === main ? "main" : NSApp.keyWindow?.title ?? "none")") }
+            DetailsWindow.closeAll(); await wait(0.15)
+        }
     }
 
     // MARK: The main tasks

@@ -17,7 +17,7 @@ struct ComparePage: View {
                 Button("Add Font…", systemImage: "plus") { adding = true }.popover(isPresented: $adding, arrowEdge: .bottom) { FontPicker { browser.compared.append($0) } }
                 Button("Remove All") { browser.compared = [] }.disabled(browser.compared.isEmpty)
             }
-            .padding(.horizontal, GridView.edge).padding(.bottom, 12)
+            .padding(.horizontal, GridView.edge).padding(.bottom, 12).zIndex(1)
             if browser.compared.isEmpty, !Trials.shared.loading.isEmpty { PartStatus("Getting the fonts from Google…", .busy).font(.system(size: 12)).frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, MainPage.bar) }
             else if browser.compared.isEmpty {
                 VStack(spacing: 10) {

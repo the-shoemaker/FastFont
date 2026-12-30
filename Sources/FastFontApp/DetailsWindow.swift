@@ -8,6 +8,9 @@ import SwiftUI
 final class DetailsWindow: NSObject, NSWindowDelegate {
     private static var open: [String: DetailsWindow] = [:]
     static var present: ((NSWindow) -> Void)?
+    #if DEV
+    static var origin: NSPoint?
+    #endif
     let window: NSWindow, details: Details, key: String
 
     @discardableResult static func show(_ item: BrowserItem, tab: Details.Tab? = nil, style: String? = nil) -> DetailsWindow {
@@ -16,9 +19,23 @@ final class DetailsWindow: NSObject, NSWindowDelegate {
         if let tab { one.details.tab = tab }
         if let style { one.details.chosen = style }
         if case .google(let f) = item { Task { await Trials.shared.open(f) } }
-        if let present { present(one.window) } else { one.window.makeKeyAndOrderFront(nil) }
+        if let present { present(one.window) } else { one.window.makeKeyAndOrderFront(nil); one.stayInFront() }
         return one
     }
+    /// The click that opens it can still bring the main window forward right afterwards, and so does a second click out of habit. For a moment this one takes the front back.
+    private func stayInFront() {
+        let until = Date().addingTimeInterval(max(0.6, NSEvent.doubleClickInterval + 0.1))
+        settling?.cancel()
+        settling = Task { [weak self] in
+            while Date() < until {
+                try? await Task.sleep(for: .milliseconds(40))
+                guard !Task.isCancelled, let self, self.window.isVisible, let main = MainWindow.shared.window, NSApp.isActive else { return }
+                let order = NSApp.orderedWindows
+                if main.isKeyWindow || (order.firstIndex(of: main) ?? .max) < (order.firstIndex(of: self.window) ?? .max), main.attachedSheet == nil { self.window.makeKeyAndOrderFront(nil) }
+            }
+        }
+    }
+    private var settling: Task<Void, Never>?
     static func isOpen(_ id: String) -> Bool { open[id] != nil }
     static func closeAll() { for w in open.values { w.window.close() } }
 
@@ -32,9 +49,12 @@ final class DetailsWindow: NSObject, NSWindowDelegate {
         window.contentView = host
         if Place.test != nil || !window.setFrameUsingName("details") { window.setContentSize(NSSize(width: 860, height: 640)); window.center() }
         if let last = Self.open.values.map(\.window).last { window.setFrameOrigin(NSPoint(x: last.frame.minX + 24, y: last.frame.minY - 24)) }
+        #if DEV
+        if let o = Self.origin { window.setFrameOrigin(o) }
+        #endif
         window.delegate = self
     }
-    func windowWillClose(_ notification: Notification) { if Place.test == nil { window.saveFrame(usingName: "details") }; Self.open[key] = nil }
+    func windowWillClose(_ notification: Notification) { settling?.cancel(); if Place.test == nil { window.saveFrame(usingName: "details") }; Self.open[key] = nil }
 }
 
 @MainActor @Observable

@@ -317,16 +317,13 @@
 "Dark look" = "Dunkel";
 "More than %lld" = "Mehr als %lld";
 "Google Fonts" = "Google Fonts";
-"FastFont loads the public list of Google Fonts once a day. No account is needed." = "FastFont lädt die öffentliche Liste von Google Fonts einmal am Tag. Ein Konto brauchst du nicht.";
 "One file with all weights, where Google has one." = "Eine Datei mit allen Stärken, wo Google eine hat.";
 "A file of its own for each weight. For apps that don’t know variable fonts." = "Eine eigene Datei für jede Stärke. Für Apps, die variable Schriften nicht kennen.";
 "One per Style" = "Eine pro Schnitt";
 "Refresh" = "Aktualisieren";
 "Last loaded: %@" = "Zuletzt geladen: %@";
 "Not loaded yet" = "Noch nicht geladen";
-"Not needed" = "Nicht nötig";
 "API key" = "API-Schlüssel";
-"Only as a way out if the public list ever stops working." = "Nur als Ausweg, falls die öffentliche Liste einmal nicht mehr geht.";
 "FastFont puts copies of your active fonts here, and macOS picks them up. They stay active when FastFont is closed. Your own files are never changed." = "FastFont legt hier Kopien deiner aktiven Schriften ab, und macOS verwendet sie. Sie bleiben aktiv, auch wenn FastFont geschlossen ist. Deine eigenen Dateien werden nie geändert.";
 "Families you have already downloaded stay in the old folder. FastFont goes on showing it under Folders." = "Familien, die du schon geladen hast, bleiben im alten Ordner. FastFont zeigt ihn weiterhin unter «Ordner».";
 "Change…" = "Ändern …";
@@ -417,3 +414,14 @@
 "Collections, favorites and smart filters that keep themselves up to date." = "Sammlungen, Favoriten und intelligente Filter, die sich selbst aktuell halten.";
 "Compare fonts below each other with the same text, and play with the axes of variable fonts." = "Vergleiche Schriften untereinander mit demselben Text und spiel mit den Achsen variabler Schriften.";
 "Finds duplicates and damaged files." = "Findet Duplikate und beschädigte Dateien.";
+
+/* A key of one's own for Google Fonts */
+"This works right away, without an account or a key. FastFont loads the public list of Google Fonts once a day." = "Das geht sofort, ohne Konto und ohne Schlüssel. FastFont lädt einmal am Tag die öffentliche Liste von Google Fonts.";
+"Your Own Key" = "Eigener Schlüssel";
+"The public list works, so this key isn’t used right now. You can delete it." = "Die öffentliche Liste geht, darum wird dieser Schlüssel gerade nicht gebraucht. Du kannst ihn löschen.";
+"Only for when the public list can’t be loaded. The key is free, you need a Google account for it." = "Nur falls sich die öffentliche Liste nicht laden lässt. Der Schlüssel ist gratis, du brauchst dafür ein Google-Konto.";
+"Paste it here" = "Hier einsetzen";
+"Open Google’s Page" = "Seite von Google öffnen";
+"How to get one" = "So bekommst du einen";
+"1. Open the page and click Get a Key.\n2. Choose a project or make a new one.\n3. Copy the key, paste it above and press Refresh." = "1. Öffne die Seite und klicke auf «Get a Key».\n2. Wähle ein Projekt oder erstelle ein neues.\n3. Kopiere den Schlüssel, setz ihn oben ein und klicke auf «Aktualisieren».";
+"Delete" = "Löschen";
