@@ -1,0 +1,125 @@
+import AppKit
+import FastFontCore
+import SwiftUI
+
+/// The settings window. The look comes from Parts, here are only FastFont's own pages.
+@MainActor
+enum AppSettings {
+    static let nav = PartNav(start: "general", defaults: Place.defaults) { Entries.all }
+    static let groups = [[PartTab("general", "General", "gearshape"), PartTab("google", .ready("Google Fonts"), "globe"), PartTab("folders", "Folders", "folder")]]
+    static var window = make(NSWindow.self)
+    static func make(_ kind: NSWindow.Type) -> PartWindow {
+        PartWindow(title: String(localized: "FastFont Settings"), nav: nav, defaults: Place.defaults, kind: kind) {
+            pages
+        }
+    }
+    static var pages: some View {
+        PartSettings(nav: nav, groups: groups, defaults: Place.defaults) { id in
+            switch id {
+            case "google": GooglePage()
+            case "folders": FoldersPage()
+            case _ where PartAbout.pages.contains(id): PartAbout(About.app, page: id, updates: Updater.shared.card)
+            default: GeneralPage()
+            }
+        }
+    }
+    static func show(_ page: String? = nil) { window.show(page) }
+}
+
+private struct GeneralPage: View {
+    @Bindable private var prefs = Prefs.shared
+    var body: some View {
+        PartPage("General") {
+            PartCard("Look") {
+                PartPicker("Appearance", segmented: true, selection: $prefs.look) { Text("System").tag(Prefs.Look.system); Text("Light look").tag(Prefs.Look.light); Text("Dark look").tag(Prefs.Look.dark) }.partSpot("look")
+                PartSlider("Preview Size", value: $prefs.size, in: Prefs.sizes, step: 1) { "\(Int($0)) pt" }.partSpot("size")
+                PartPicker("Show Fonts As", segmented: true, selection: Binding { prefs.byFamily } set: { prefs.byFamily = $0; Browser.shared.refresh(keepsPlace: false) }) { Text("Families").tag(true); Text("Styles").tag(false) }.partSpot("group")
+            }
+            PartCard("Activating", note: "Many active fonts can make the font menus of other apps slow.") {
+                PartPicker("Ask Before Activating Many", selection: $prefs.warnAbove) {
+                    ForEach(Set([25, 50, 100, 250, 500, 1000, prefs.warnAbove]).sorted(), id: \.self) { Text("More than \($0)").tag($0) }
+                }
+                .partSpot("warn")
+            }
+            PartWelcomeAgain { Screens.shared.show(.welcome) }
+        }
+    }
+}
+
+private struct GooglePage: View {
+    @Bindable private var prefs = Prefs.shared
+    private var google: GoogleFonts { .shared }
+    var body: some View {
+        PartPage("Google Fonts") {
+            PartCard("Downloads") {
+                PartPicker(String(localized: "Files"), note: prefs.variableFiles ? String(localized: "One file with all weights, where Google has one.") : String(localized: "A file of its own for each weight. For apps that don’t know variable fonts."), segmented: true, selection: $prefs.variableFiles) { Text("Variable").tag(true); Text("One per Style").tag(false) }.partSpot("files")
+                LabeledContent {
+                    Button("Remove Unused") { google.remove(google.unused) }.disabled(google.unused.isEmpty)
+                } label: { Text("Unused Downloads"); Text(google.unused.isEmpty ? "Every download is active, a favorite or in a collection." : "\(google.unused.count) families, \(google.size(google.unused))") }.partSpot("unused")
+            }
+            PartCard("Catalog", note: "FastFont loads the public list of Google Fonts once a day. No account is needed.") {
+                LabeledContent {
+                    if google.isLoading { PartStatus("Loading…", .busy) } else { if google.problem != nil { PartStatus("Can’t be reached", .problem) }; Button("Refresh") { Task { await google.refresh(); Browser.shared.refresh() } } }
+                } label: { Text(google.families.isEmpty ? "Not loaded yet" : "\(google.families.count) families"); if let day = google.fetched { Text("Last loaded: \(PartDate.recent(day))") } }.partSpot("catalog")
+                LabeledContent {
+                    SecureField("API key", text: $prefs.googleKey, prompt: Text("Not needed")).textFieldStyle(.roundedBorder).multilineTextAlignment(.leading).labelsHidden().frame(width: 200)
+                } label: { Text("API Key"); Text("Only as a way out if the public list ever stops working.") }.partSpot("key")
+            }
+        }
+    }
+}
+
+private struct FoldersPage: View {
+    private var prefs: Prefs { .shared }
+    var body: some View {
+        PartPage("Folders") {
+            PartCard("Active Fonts", note: "FastFont puts copies of your active fonts here, and macOS picks them up. They stay active when FastFont is closed. Your own files are never changed.") {
+                row("Active Fonts", prefs.activationFolder, Place.activation) { url in Task { await Library.shared.moveActivation(to: url) } }.partSpot("activation")
+            }
+            PartCard("Downloads", note: "Families you have already downloaded stay in the old folder. FastFont goes on showing it under Folders.") {
+                row("Google Fonts", prefs.providerFolder, Place.providers) { prefs.providerFolder = $0; GoogleFonts.shared.libraryChanged(); Browser.shared.refresh() }.partSpot("provider")
+                row("Copied Files", prefs.downloadsFolder, Place.downloads) { prefs.downloadsFolder = $0 }.partSpot("downloads")
+            }
+        }
+    }
+    private func row(_ title: LocalizedStringKey, _ url: URL, _ usual: URL, _ change: @escaping (URL) -> Void) -> some View {
+        LabeledContent {
+            if url.standardizedFileURL.path != usual.standardizedFileURL.path { Button("Reset") { change(usual) } }
+            Button("Show") { try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true); NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            Button("Change…") {
+                let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true; panel.directoryURL = url; panel.prompt = String(localized: "Choose")
+                if panel.runModal() == .OK, let new = panel.url { change(new) }
+            }
+        } label: { Text(title); Text(verbatim: (url.path as NSString).abbreviatingWithTildeInPath) }
+    }
+}
+
+/// Everything the search in the settings can lead to. A new setting needs a line here and `.partSpot` with the same name on its row.
+@MainActor
+enum Entries {
+    static var all: [PartEntry] {
+        [PartEntry("General", page: "general", also: "start, basics, Allgemein"),
+         PartEntry("Appearance", page: "general", section: "Look", also: "dark mode, light, theme, Dunkelmodus, hell, Aussehen", spot: "look"),
+         PartEntry("Preview Size", page: "general", section: "Look", also: "font size, bigger, Schriftgrösse, grösser, Vorschau", spot: "size"),
+         PartEntry("Show Fonts As", page: "general", section: "Look", also: "group, families, styles, faces, Familien, Schnitte", spot: "group"),
+         PartEntry("Ask Before Activating Many", page: "general", section: "Activating", also: "warning, limit, confirmation, Warnung, Grenze, Nachfrage", spot: "warn"),
+         PartEntry(.ready(partSay("Show Welcome Again", "Willkommen nochmals zeigen")), page: "general", also: "introduction, first start, tutorial, setup, Einführung, erster Start, Show Welcome Again, Willkommen", spot: "welcome"),
+         PartEntry(.ready("Google Fonts"), page: "google", also: "web fonts, provider, Schriften laden"),
+         PartEntry("Files", page: "google", section: "Downloads", also: "variable, static, weights, statisch, variabel", spot: "files"),
+         PartEntry("Unused Downloads", page: "google", section: "Downloads", also: "clear, clean, delete, trash, disk space, löschen, aufräumen, Papierkorb, Speicherplatz", spot: "unused"),
+         PartEntry("Catalog", page: "google", section: "Catalog", also: "refresh, reload, list, aktualisieren, Liste", spot: "catalog"),
+         PartEntry("API Key", page: "google", section: "Catalog", also: "token, access, Schlüssel, Zugang", spot: "key"),
+         PartEntry("Folders", page: "folders", also: "location, path, storage, Speicherort, Pfad"),
+         PartEntry("Active Fonts", page: "folders", section: "Active Fonts", also: "activation folder, Library, aktive Schriften", spot: "activation"),
+         PartEntry("Google Fonts Folder", page: "folders", section: "Downloads", also: "provider folder, Ordner", spot: "provider"),
+         PartEntry("Copied Files", page: "folders", section: "Downloads", also: "download copy, export, Kopien, Downloads", spot: "downloads")] + about
+    }
+    /// The titles are the library's own words.
+    private static var about: [PartEntry] {
+        func entry(_ english: String, _ german: String, page: String = "about", _ also: String, spot: String? = nil) -> PartEntry { PartEntry(.ready(partSay(english, german)), page: page, also: "\(also), \(english), \(german)", spot: spot) }
+        let updates = Updater.shared.isThere ? [entry("Updates", "Updates", "new version, check now, neue Version, aktualisieren", spot: "updates"), entry("Check Automatically", "Automatisch suchen", "updates, notices, Hinweise", spot: "updates.automatic")] : []
+        return updates + [entry("About", "Über", "version, info, Information"), entry("Quit FastFont", "FastFont beenden", "exit, close, stop, schliessen", spot: "quit"),
+                entry("Privacy", "Datenschutz", page: "about/privacy", "data, tracking, Daten"), entry("Help and Feedback", "Hilfe und Feedback", "support, bug, contact, Fehler, Kontakt", spot: "support"),
+                entry("What’s New", "Was ist neu", "release notes, changelog, Neuigkeiten, Versionen", spot: "news")]
+    }
+}

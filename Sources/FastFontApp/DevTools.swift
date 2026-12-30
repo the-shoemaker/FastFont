@@ -1,0 +1,411 @@
+#if DEV
+import AppKit
+import FastFontCore
+import SwiftUI
+
+/// Pictures and checks of the real app, for development. Only in builds with FASTFONT_DEV=1, and only with a test folder.
+///   FASTFONT_TEST=<folder>   a library of its own, so nothing real is touched
+///   FASTFONT_SHOTS=<folder>  takes pictures of every page
+///   FASTFONT_DEMO=<folder>   the pictures for the README instead, with the fonts in this folder and an empty library
+///   FASTFONT_FLOW=1          goes through the main tasks and checks the results
+///   FASTFONT_UPDATE=1        gets the newest version from the feed and quits, so that it is installed. With FASTFONT_UPDATES=1
+///   FASTFONT_SPEED=1         measures scrolling, searching and switching
+@MainActor
+enum DevTools {
+    /// Behind the desktop picture, so nobody is disturbed, and still drawn like a window in front.
+    final class TestWindow: NSWindow {
+        override var isKeyWindow: Bool { true }
+        override var isMainWindow: Bool { true }
+        override var canBecomeKey: Bool { true }
+        override func constrainFrameRect(_ r: NSRect, to screen: NSScreen?) -> NSRect { r }
+    }
+    private typealias Shot = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> CGImage?
+    private static let shot = unsafeBitCast(dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"), to: Shot.self)
+    private static var env: [String: String] { ProcessInfo.processInfo.environment }
+    private static var failed = 0
+    private static var begun = Date()
+
+    static func start() -> Bool {
+        guard Place.test != nil, env["FASTFONT_SHOTS"] != nil || env["FASTFONT_FLOW"] != nil || env["FASTFONT_SPEED"] != nil || env["FASTFONT_UPDATE"] != nil else { return false }
+        NSApp.setActivationPolicy(.accessory)
+        let behind: (NSWindow) -> Void = { w in w.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)) - 1); w.collectionBehavior = [.canJoinAllSpaces]; w.orderFrontRegardless() }
+        MainWindow.kind = TestWindow.self; MainWindow.present = behind; DetailsWindow.present = behind; Tips.present = behind
+        AppSettings.window = AppSettings.make(TestWindow.self); AppSettings.window.present = behind
+        Ask.answer = true; begun = Date()
+        MainWindow.shared.show()
+        Task {
+            Task { while !Library.shared.isLoaded { await wait(0.002) }; print("loaded: \(ms(begun)) ms, \(memory()) MB"); while !Browser.shared.isReady { await wait(0.002) }; print("fonts shown: \(ms(begun)) ms") }
+            await Library.shared.open()
+            print("open: \(ms(begun)) ms, \(memory()) MB, \(Library.shared.fonts.faces.count) styles, \(Library.shared.fonts.families.count) families, \(Library.shared.active.count) files on")
+            await Browser.shared.settled()
+            if let to = env["FASTFONT_SHOTS"] { if let fonts = env["FASTFONT_DEMO"] { await readme(to, fonts) } else { await pictures(to) } }
+            if env["FASTFONT_FLOW"] != nil { await flow() }
+            if env["FASTFONT_UPDATE"] != nil { await update(); return }
+            if env["FASTFONT_SPEED"] != nil { await speed() }
+            print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); exit(failed == 0 ? 0 : 1)
+        }
+        return true
+    }
+    private static func ms(_ since: Date) -> Int { Int(Date().timeIntervalSince(since) * 1000) }
+    private static func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+    private static func check(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print((ok ? "ok    " : "FAIL  ") + name) }
+    private static func until(_ s: Double = 20, _ done: () -> Bool) async -> Bool { let end = Date().addingTimeInterval(s); while Date() < end { if done() { return true }; await wait(0.05) }; return done() }
+    private static func save(_ w: NSWindow?, _ to: String, _ name: String) {
+        guard let w, let image = shot(.null, 8, UInt32(w.windowNumber), 1) else { print("no picture: \(name)"); return }
+        try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(to)/\(name).png"))
+    }
+    private static func find<V: NSView>(_ kind: V.Type, in v: NSView?) -> V? { guard let v else { return nil }; if let own = v as? V { return own }; for s in v.subviews { if let f = find(kind, in: s) { return f } }; return nil }
+
+    /// A drag without a mouse: takes what the grid really hands over and drops it on every row of the sidebar.
+    private final class Drag: NSObject, NSDraggingInfo {
+        let draggingPasteboard: NSPasteboard, draggingDestinationWindow: NSWindow?, draggingLocation: NSPoint
+        init(_ p: NSPasteboard, _ w: NSWindow, _ at: NSPoint) { draggingPasteboard = p; draggingDestinationWindow = w; draggingLocation = at }
+        var draggingSourceOperationMask: NSDragOperation { [.copy, .generic, .move] }
+        var draggedImageLocation: NSPoint { draggingLocation }
+        var draggedImage: NSImage? { nil }
+        var draggingSource: Any? { nil }
+        var draggingSequenceNumber: Int { 1 }
+        var draggingFormation: NSDraggingFormation = .none
+        var animatesToDestination = false
+        var numberOfValidItemsForDrop = 1
+        var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+        func slideDraggedImage(to p: NSPoint) {}
+        func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+        func resetSpringLoading() {}
+    }
+    private static func drop(_ grid: NSCollectionView) async {
+        let lib = Library.shared, b = Browser.shared, kept = b.compared, path = IndexPath(item: 3, section: 0), faces = b.items[3].faces
+        guard let window = MainWindow.shared.window, let content = window.contentView, !lib.isFavorite(faces), let item = grid.delegate?.collectionView?(grid, pasteboardWriterForItemAt: path) else { return check("something to drag", false) }
+        let c = lib.newCollection("Drop"); b.go(.all); await b.settled(); await wait(0.5)
+        let board = NSPasteboard(name: .init("ch.fastfont.check")); board.clearContents(); board.writeObjects([item])
+        func all(_ v: NSView) -> [NSView] { (v.registeredDraggedTypes.isEmpty ? [] : [v]) + v.subviews.flatMap(all) }
+        let targets = all(content), height = content.bounds.height
+        FontListCoordinator.dragged = [b.items[3]]
+        b.compared = []
+        for y in stride(from: height - 40, to: 20, by: -13) {
+            let drag = Drag(board, window, NSPoint(x: 90, y: y))
+            for t in targets where t.convert(t.bounds, to: nil).contains(drag.draggingLocation) {
+                guard !t.draggingEntered(drag).isEmpty || !t.draggingUpdated(drag).isEmpty else { t.draggingExited(drag); continue }
+                if t.prepareForDragOperation(drag), t.performDragOperation(drag) { t.concludeDragOperation(drag) }
+                break
+            }
+            await wait(0.02)
+        }
+        FontListCoordinator.dragged = []; board.releaseGlobally()
+        _ = await until(5) { lib.isFavorite(faces) }
+        check("dragged onto Favorites", lib.isFavorite(faces))
+        check("dragged into a collection", lib.document.collections.first { $0.id == c }.map { x in faces.allSatisfy { x.faceIDs.contains($0.id) } } ?? false)
+        check("dragged onto Compare", !b.compared.isEmpty)
+        if lib.isFavorite(faces) { lib.toggleFavorite(faces) }
+        lib.delete(collection: c); b.compared = kept; b.go(.all); await b.settled(); await wait(0.3)
+    }
+
+    // MARK: Pictures
+
+    private static func pictures(_ to: String) async {
+        try? FileManager.default.createDirectory(atPath: to, withIntermediateDirectories: true)
+        let b = Browser.shared, p = Prefs.shared, main = MainWindow.shared.window, only = env["FASTFONT_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+        func at(_ name: String, _ w: NSWindow? = nil, _ pause: Double = 0.9, _ set: () async -> Void) async {
+            if let only, !only.contains(name) { return }
+            await set(); await b.settled(); await wait(pause); save(w ?? main, to, name)
+        }
+        await GoogleFonts.shared.open()
+        for look in (env["FASTFONT_LOOKS"] ?? "light,dark").split(separator: ",") {
+            NSApp.appearance = NSAppearance(named: look == "dark" ? .darkAqua : .aqua)
+            let l = "\(look)-"
+            await at(l + "grid") { b.go(.all); p.mode = .grid; b.selection = [] }
+            await at(l + "chosen") { if b.items.count > 6 { b.selection = [b.items[4].id] } }
+            await at(l + "axes") { b.go(.all); await b.settled(); if let v = b.items.max(by: { Inspector.axes($0).count < Inspector.axes($1).count }) { b.selection = [v.id] } }
+            await at(l + "scrolled") { b.go(.all); p.mode = .grid; b.selection = b.items.count > 6 ? [b.items[4].id] : []; await b.settled(); await wait(0.6); if let g = find(GridView.self, in: main?.contentView) { g.scroll(NSPoint(x: 0, y: 150)); g.enclosingScrollView?.reflectScrolledClipView(g.enclosingScrollView!.contentView); await wait(0.3); g.light(g.visibleItems().compactMap { $0 as? FontCell }.first { $0.view.frame.minY > 330 }) } }
+            for (name, place, title, symbol) in [("all", LibraryLocation.all, "All Fonts", "textformat"), ("google", Browser.googlePlace, "Google Fonts", "globe"), ("compare", .playground, "Compare", "rectangle.split.1x2")] + Library.shared.document.collections.prefix(1).map({ ("collection", LibraryLocation.collection($0.id), $0.name, "square.stack") }) + Library.shared.document.sources.prefix(1).map({ ("folder", LibraryLocation.source($0.id), $0.name, "folder") }) {
+                guard only == nil || only!.contains(l + "card-" + name) else { continue }
+                Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 200, height: 30), .trailing, true, AnyView(PlaceCard(place: place, title: title, symbol: symbol)))
+                await at(l + "card-" + name, Tips.shared.window, 1.2) {}
+            }
+            if only == nil || only!.contains(l + "tip") { Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 30, height: 30), .bottom, false, AnyView(TipWord(text: Text("Styles, glyphs, features and license"), keys: "↩"))); await at(l + "tip", Tips.shared.window, 0.6) {}; Tips.shared.hide() }
+            if only == nil || only!.contains(l + "welcome") { Screens.shared.show(.welcome); let w = NSApp.windows.last { $0.title == "FastFont" && $0 !== main }; w?.level = main!.level; w?.orderFrontRegardless(); await at(l + "welcome", w, 1.2) {}; w?.close() }
+            await at(l + "many") { b.selection = Set(b.items.prefix(6).map(\.id)) }
+            await at(l + "list") { p.mode = .list; b.selection = b.items.count > 3 ? [b.items[2].id] : [] }
+            await at(l + "active") { p.mode = .grid; b.go(.active) }
+            await at(l + "search") { b.go(.all); b.search = "mono" }
+            await at(l + "typo") { b.search = "helvetcia" }
+            await at(l + "filter") { b.search = ""; b.criteria.formats = ["OTF"]; b.criteria.styleTraits = ["Italic"] }
+            await at(l + "nothing") { b.search = "qqqqzzzz" }
+            await at(l + "google", nil, 2.5) { b.clearFilters(); b.go(Browser.googlePlace) }
+            await at(l + "google-chosen", nil, 1.5) { if b.items.count > 3 { b.selection = [b.items[1].id] } }
+            await at(l + "google-axes", nil, 1.5) { b.go(Browser.googlePlace); b.search = "Roboto Flex"; await b.settled(); b.selection = Set(b.items.prefix(1).map(\.id)) }; b.search = ""
+            await at(l + "google-downloads", nil, 2) { b.go(Browser.googlePlace); b.google.downloaded = true }; b.google.downloaded = false
+            await at(l + "google-list", nil, 1.5) { p.mode = .list }
+            await at(l + "compare") { p.mode = .grid; b.compared = []; b.compare(Array(Library.shared.fonts.families.prefix(40).filter { $0.styles.count > 2 }.prefix(4).map { $0.styles[0].copies[0] })) }
+            await at(l + "compare-empty") { b.compared = [] }
+            await at(l + "duplicates") { b.go(.duplicates); b.selection = b.items.first.map { [$0.id] } ?? [] }
+            if let c = Library.shared.document.collections.first { await at(l + "collection") { b.go(.collection(c.id)) } }
+            if let s = Library.shared.document.sources.first(where: { !Library.shared.isGoogle($0) }) {
+                await at(l + "tree") { b.go(.source(s.id)); if !SidebarParts.shared.open.contains(SidebarParts.key(s.id, "")) { SidebarParts.shared.toggle(s.id, "", Library.shared.fonts.folders[s.id] ?? [], deep: true) }; Library.shared.notice = .init(text: "3 font files activated", canUndo: true) }
+                SidebarParts.shared.toggle(s.id, "", Library.shared.fonts.folders[s.id] ?? [], deep: true)
+            }
+            await at(l + "small", nil, 1.2) { b.go(.all); main?.setContentSize(NSSize(width: 700, height: 440)) }
+            await at(l + "small-google", nil, 1.5) { b.go(Browser.googlePlace) }
+            await at(l + "closed", nil, 1.2) { b.go(.all); main?.setContentSize(NSSize(width: 1000, height: 600)); MainWindow.shared.sidebar.setOpen(false) }
+            MainWindow.shared.sidebar.setOpen(true); main?.setContentSize(NSSize(width: 1180, height: 760)); b.go(.all); await b.settled()
+            if let item = b.items.first(where: { $0.faces.count > 5 && $0.faces.contains { $0.isVariable } }) ?? b.items.first(where: { $0.faces.count > 3 }) {
+                let d = DetailsWindow.show(item)
+                for (tab, name) in [(Details.Tab.styles, "styles"), (.info, "info"), (.text, "text"), (.glyphs, "glyphs"), (.features, "features"), (.license, "license")] { await at(l + "details-" + name, d.window, 1.2) { d.details.tab = tab } }
+                d.window.close()
+            }
+            if let f = GoogleFonts.shared.families.first(where: { !GoogleFonts.shared.has($0) }) { let d = DetailsWindow.show(.google(f)); await at(l + "details-google", d.window, 0.2) {}; _ = await until(15) { !d.details.faces.isEmpty }; await at(l + "details-trial", d.window, 1.5) {}; await at(l + "details-trial-text", d.window, 1.5) { d.details.tab = .text }; d.window.close() }
+            for page in ["general", "google", "folders", "about", "about/privacy", "about/credits", "about/releases"] { AppSettings.show(page); await at(l + "settings-" + page.replacingOccurrences(of: "/", with: "-"), AppSettings.window.window, 0.8) {} }
+            AppSettings.window.window?.close()
+            b.selection = Set(b.items.prefix(1).map(\.id)); QuickLook.show(nil); QuickLook.panel?.level = main!.level; QuickLook.panel?.hidesOnDeactivate = false; QuickLook.panel?.orderFrontRegardless()
+            await at(l + "quicklook", QuickLook.panel, 0.8) {}
+            QuickLook.close()
+            let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 560), styleMask: [.titled], backing: .buffered, defer: false)
+            b.criteria.formats = ["OTF"]; panel.contentView = NSHostingView(rootView: FilterPanel {}); panel.level = main!.level; panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false; panel.orderFrontRegardless()
+            await at(l + "filterpanel", panel, 0.6) {}
+            panel.close(); b.clearFilters()
+        }
+    }
+
+    /// A library that nobody owns, and pictures of what the README talks about.
+    private static func readme(_ to: String, _ fonts: String) async {
+        try? FileManager.default.createDirectory(atPath: to, withIntermediateDirectories: true)
+        let lib = Library.shared, b = Browser.shared, p = Prefs.shared, main = MainWindow.shared.window
+        lib.addFolders([URL(fileURLWithPath: fonts, isDirectory: true)]); _ = await until(30) { !lib.fonts.families.isEmpty && lib.scanning.isEmpty }
+        func faces(_ names: String...) -> [FontFace] { lib.fonts.families.filter { names.contains($0.name) }.flatMap { $0.styles.flatMap(\.copies) } }
+        func collection(_ name: String, _ f: [FontFace]) -> UUID { lib.newCollection(name, with: Set(f.map(\.id))) }
+        let cafe = collection("Café Morgenrot", faces("Yeseva One", "Nunito", "Pacifico", "Caveat")), site = collection("Portfolio Website", faces("Fraunces", "Inter", "JetBrains Mono"))
+        _ = collection("Posters", faces("Bebas Neue", "Bungee", "Monoton", "Limelight", "Shrikhand", "Abril Fatface")); _ = collection("Wedding Cards", faces("Great Vibes", "Italiana", "Cormorant Garamond"))
+        _ = lib.newFilter("Variable Fonts", SmartFilterCriteria(variableOnly: true), automatic: false)
+        for n in ["Fraunces", "Playfair Display", "Space Grotesk", "Caveat"] { lib.toggleFavorite(faces(n)) }
+        lib.setOn(true, faces("Yeseva One", "Nunito", "Fraunces", "Inter", "JetBrains Mono", "Bricolage Grotesque", "Playfair Display", "Dancing Script", "Bebas Neue", "Lora", "Rubik")); _ = await until(20) { lib.switching == nil }
+        await GoogleFonts.shared.open(); _ = await until(20) { !GoogleFonts.shared.families.isEmpty }; await wait(1); lib.notice = nil
+        if let s = lib.document.sources.first { for f in ["", "Clients"] { SidebarParts.shared.toggle(s.id, f, lib.fonts.folders[s.id] ?? [], deep: false) } }
+        func at(_ name: String, _ w: NSWindow? = nil, _ pause: Double = 1.5, _ set: () async -> Void = {}) async { await set(); await b.settled(); await wait(pause); save(w ?? main, to, name) }
+        func item(_ name: String) -> BrowserItem? { b.items.first { $0.name == name } }
+        main?.setContentSize(NSSize(width: 1280, height: 800)); p.mode = .grid; p.size = 34
+        for look in ["light", "dark"] {
+            NSApp.appearance = NSAppearance(named: look == "dark" ? .darkAqua : .aqua); let l = look + "-"
+            await at(l + "main") { b.go(.all); await b.settled(); if let i = item("Fraunces") { b.selection = [i.id] } }
+            await at(l + "list") { p.mode = .list; b.go(.collection(site)); await b.settled(); b.selection = [] }; p.mode = .grid
+            await at(l + "google", nil, 4) { b.go(Browser.googlePlace); b.selection = [] }
+            await at(l + "compare") { b.go(.all); await b.settled(); b.compared = []; b.compare(["Fraunces", "Lora", "Newsreader", "Literata", "Playfair Display"].compactMap(item)) }
+            b.go(.all); await b.settled()
+            if let i = item("Fraunces") { let d = DetailsWindow.show(i); await at(l + "text", d.window) { d.details.tab = .text }; await at(l + "glyphs", d.window) { d.details.tab = .glyphs }; d.window.close() }
+            Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 200, height: 30), .trailing, true, AnyView(PlaceCard(place: .collection(cafe), title: "Café Morgenrot", symbol: "square.stack"))); await at(l + "card", Tips.shared.window); Tips.shared.hide()
+        }
+    }
+
+    /// The question in the welcome, and then a real update.
+    private static func update() async {
+        let u = Updater.shared, s = Screens.shared
+        check("there is an updater", u.isThere)
+        u.set(checks: true); s.start(isNewUser: true); await wait(0.5)
+        NSApp.windows.last { $0.title == "FastFont" && $0 !== MainWindow.shared.window }?.level = MainWindow.shared.window!.level
+        check("nothing is looked for before the answer", !u.checks); check("the welcome asks", s.steps.contains(.updates))
+        s.about.automaticUpdates?.set(true); check("the answer counts", u.checks); await wait(1); check("and stays", u.checks)
+        s.screen = nil; u.tryOut()
+        check("a new version is ready", await until(90) { u.ready }); print("found: \(u.available ?? "nothing")")
+        print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); NSApp.terminate(nil)
+    }
+
+    // MARK: The main tasks
+
+    private static func flow() async {
+        let lib = Library.shared, b = Browser.shared, google = GoogleFonts.shared
+        b.go(.all); b.search = ""; b.clearFilters(); await b.settled()
+        check("the library is there", !b.items.isEmpty)
+        let before = lib.active
+
+        guard let item = b.items.first(where: { lib.state($0.faces) == .off && $0.faces.allSatisfy { $0.health == .valid } && $0.faces.count > 1 }) else { check("a font to try", false); return }
+        b.setOn(true, [item])
+        check("a family goes on at once", lib.state(item.faces) == .on)
+        _ = await until { lib.notice != nil }
+        check("its files are in the folder for active fonts", item.faces.allSatisfy { FileManager.default.fileExists(atPath: ActivationService.managedURL(fileID: $0.fileID, name: ($0.path as NSString).lastPathComponent, in: Prefs.shared.activationFolder).path) })
+        lib.undo.undo(); check("undo switches it off", lib.state(item.faces) == .off)
+        lib.undo.redo(); check("redo switches it on again", lib.state(item.faces) == .on)
+        b.setOn(false, [item]); check("off", lib.state(item.faces) == .off && lib.active == before)
+
+        let c = lib.newCollection("Test", with: Set(item.faces.map(\.id)))
+        lib.toggleGroup(.collection(c)); check("a collection goes on as a whole", lib.isGroupOn(.collection(c)) && lib.state(item.faces) == .on)
+        b.setOn(true, [item]); lib.toggleGroup(.collection(c))
+        check("what was also switched on by hand stays on", lib.state(item.faces) == .on)
+        lib.toggleGroup(.collection(c)); Ask.answer = false; b.setOn(false, [item])
+        check("declined: stays on", lib.state(item.faces) == .on)
+        Ask.answer = true; b.setOn(false, [item]); check("confirmed: off everywhere", lib.state(item.faces) == .off)
+        b.go(.collection(c)); await b.settled(); check("the collection shows its family", b.items.count == 1)
+        lib.remove(item.faces, from: c); await b.settled(); check("and is empty after removing it", b.items.isEmpty)
+        lib.delete(collection: c); check("deleted, and back at all fonts", b.place == .all && !lib.document.collections.contains { $0.id == c })
+        lib.undo.undo(); check("undo brings the collection back", lib.document.collections.contains { $0.id == c })
+        lib.delete(collection: c)
+
+        lib.toggleFavorite(item.faces); b.go(.favorites); await b.settled(); check("favorites", b.items.contains { $0.id == item.id }); lib.toggleFavorite(item.faces)
+        b.go(.all); b.criteria.formats = ["OTF"]; await b.settled(); let otf = b.items.count
+        let f = lib.newFilter("Test", b.wanted, automatic: false); b.go(.smartFilter(f)); await b.settled(); check("a saved filter shows the same", b.items.count == otf && b.filterCount == 0)
+        if let saved = lib.document.smartFilters.first(where: { $0.id == f }) { b.edit(saved); await b.settled(); b.criteria.formats = ["TTF"]; b.finishEditing(saves: true); await b.settled(); check("its rules can be changed", b.place == .smartFilter(f) && b.items.count != otf) }
+        lib.delete(filter: f)
+
+        // The switches and the search field themselves
+        b.go(.all); Prefs.shared.mode = .grid; await b.settled(); await wait(0.5)
+        if let grid = find(GridView.self, in: MainWindow.shared.window?.contentView) {
+            check("the grid shows everything", grid.numberOfItems(inSection: 0) == b.items.count)
+            grid.selectItems(at: [IndexPath(item: 0, section: 0)], scrollPosition: []); grid.delegate?.collectionView?(grid, didSelectItemsAt: [IndexPath(item: 0, section: 0)])
+            check("a click chooses", b.selection == [b.items[0].id])
+            MainWindow.shared.window?.makeFirstResponder(grid)
+            if let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.numericPad, .function], timestamp: 0, windowNumber: MainWindow.shared.window!.windowNumber, context: nil, characters: "\u{F703}", charactersIgnoringModifiers: "\u{F703}", isARepeat: false, keyCode: 124) { grid.keyDown(with: e) }
+            check("the arrow key goes on", b.selection == [b.items[1].id])
+            grid.selectAll(nil); check("select all", b.selection.count == b.items.count)
+        } else { check("the grid", false) }
+        b.selection = []
+        Prefs.shared.mode = .list; await wait(0.5)
+        if let table = find(ListView.self, in: MainWindow.shared.window?.contentView) {
+            check("the list shows everything", table.numberOfRows == b.items.count)
+            let first = b.items.first?.id
+            table.sortDescriptors = [NSSortDescriptor(key: "styles", ascending: true)]; await b.settled(); await wait(0.2)
+            check("a column sorts", b.sort == .styles && b.items.first?.id != first)
+            table.sortDescriptors = [NSSortDescriptor(key: "name", ascending: true)]; await b.settled()
+        } else { check("the list", false) }
+        Prefs.shared.mode = .grid
+
+        if let v = b.items.first(where: { $0.faces.contains { $0.isVariable } }) { check("a variable font shows its axes", !Inspector.axes(v).isEmpty) } else { check("a variable font", false) }
+        if let f = b.items.flatMap(\.faces).first(where: { f in f.style == "Bold" && f.axes.contains { $0.tag == "wght" && $0.defaultValue != 700 } }), let font = await Loaded.font(f, size: 20) { check("a bold style starts at its own weight", Loaded.position(font)[0x77676874] == 700) }
+        check("others show none", b.items.first { i in !i.faces.contains { $0.isVariable } }.map { Inspector.axes($0).isEmpty } ?? false)
+
+        // Google
+        await google.open(); check("Google Fonts is there", google.families.count > 1500)
+        b.go(Browser.googlePlace); await b.settled(); b.search = "Lobster Two"; await b.settled()
+        guard case .google(let family)? = b.items.first else { check("found at Google", false); return }
+        check("found at Google", family.name == "Lobster Two")
+        let start = Date(); b.setOn(true, [b.items[0]])
+        check("downloaded and on", await until { lib.state(b.items[0].faces) == .on && google.busy.isEmpty }); print("      in \(ms(start)) ms")
+        b.setOn(false, [b.items[0]]); check("off again, still downloaded", lib.state(b.items[0].faces) == .off && google.has(family))
+        b.google.downloaded = true; b.search = ""; await b.settled(); check("the filter for downloaded families", b.items.contains { $0.name == "Lobster Two" })
+        b.go(.all); b.search = "Lobster Two"; await b.settled(); check("it is part of the library as well", b.items.contains { $0.name == "Lobster Two" })
+        let place = GoogleFonts.folder.appendingPathComponent(family.folderName), pile = lib.newCollection("Pile", with: Set(lib.faces(of: family).map(\.id)))
+        check("in a collection it counts as used", !google.unused.contains(family.folderName)); lib.delete(collection: pile); check("and then it doesn't", google.unused.contains(family.folderName))
+        google.setOn(true, [family]); let was = lib.faces(of: family); Ask.answer = false; google.remove([family.folderName]); await wait(0.5)
+        check("declined: the download stays", FileManager.default.fileExists(atPath: place.path) && lib.state(was) == .on)
+        Ask.answer = true; google.remove([family.folderName])
+        check("the download is gone and off", await until { !google.has(family) && lib.state(was) == .off && !FileManager.default.fileExists(atPath: place.path) })
+        check("and its copies as well", await until { !((try? FileManager.default.contentsOfDirectory(atPath: Prefs.shared.activationFolder.path)) ?? []).contains { $0.contains("LobsterTwo") } })
+        b.search = "roboto"; await b.settled(); let hits = b.googleHits; check("Google's matches are offered", hits > 3); b.searchGoogle(); await b.settled(); check("and lead there with the same words", b.isGoogle && b.search == "roboto" && b.items.count == hits)
+        await trials()
+        b.go(.all)
+
+        // A folder of its own, and what happens in it
+        let folder = Place.test!.appendingPathComponent("Folder/Inside"), fm = FileManager.default
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let some = lib.fonts.faces.filter { $0.health == .valid && $0.format == "TTF" && !$0.isVariable }.prefix(3)
+        for s in some { try? fm.copyItem(at: s.url, to: folder.appendingPathComponent(s.url.lastPathComponent)) }
+        lib.addFolders([folder.deletingLastPathComponent()])
+        guard let source = lib.document.sources.last else { return }
+        check("a new folder is read", await until { (lib.fonts.bySource[source.id]?.count ?? 0) == 3 })
+        let mine = lib.fonts.bySource[source.id]?.first
+        if let mine {
+            lib.notice = nil; lib.setOn(true, [mine]); _ = await until { lib.notice != nil }; let new = folder.appendingPathComponent("moved." + mine.url.pathExtension)
+            try? fm.moveItem(at: mine.url, to: new)
+            check("a renamed file is noticed by itself and stays on", await until(15) { lib.fonts.bySource[source.id]?.contains { $0.path.hasSuffix("/moved." + mine.url.pathExtension) && lib.isOn($0) } == true })
+            _ = await until { ((try? fm.contentsOfDirectory(atPath: Prefs.shared.activationFolder.path)) ?? []).contains { $0.hasSuffix("-" + new.lastPathComponent) } }; await wait(0.5)
+            try? fm.removeItem(at: new)
+            check("a deleted file that is on is shown as gone", await until(15) { lib.fonts.bySource[source.id]?.contains { $0.health == .missing } == true })
+            if let gone = lib.fonts.bySource[source.id]?.first(where: { $0.health == .missing }) { lib.setOn(false, [gone]); check("and leaves once it is off", await until { lib.fonts.byID[gone.id] == nil }) }
+        }
+        lib.setAutomatic(.source(source.id), true)
+        if let more = lib.fonts.faces.first(where: { f in f.health == .valid && f.format == "OTF" }) { try? fm.copyItem(at: more.url, to: folder.appendingPathComponent(more.url.lastPathComponent)); check("a new file goes on by itself", await until(15) { lib.fonts.bySource[source.id]?.contains { $0.format == "OTF" && lib.isOn($0) } == true }) }
+        let away = folder.deletingLastPathComponent(), hidden = Place.test!.appendingPathComponent("Hidden")
+        try? fm.moveItem(at: away, to: hidden); await lib.scan(source.id); check("a folder out of reach keeps its fonts", lib.away.contains(source.id) && (lib.fonts.bySource[source.id]?.count ?? 0) == 3); try? fm.moveItem(at: hidden, to: away); await lib.scan(source.id)
+        lib.removeSource(source.id); check("removing the folder", await until { lib.fonts.bySource[source.id] == nil && !lib.document.sources.contains { $0.id == source.id } }); check("its files are still there", fm.fileExists(atPath: folder.path))
+        check("only what was on before is on", lib.active == before)
+        b.go(.all); Prefs.shared.mode = .grid; b.search = ""; b.clearFilters(); await b.settled(); await wait(0.5)
+        if let grid = find(NSCollectionView.self, in: MainWindow.shared.window?.contentView) { await drop(grid) } else { check("a grid to drag from", false) }
+
+        // Everything the settings' search leads to. FastFont's pages are short and fit into the smallest window, so this one is lower.
+        do {
+            let w = TestWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 260), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false; let host = NSHostingView(rootView: AppSettings.pages.frame(width: 800, height: 260)); host.sizingOptions = []; w.contentView = host
+            MainWindow.present?(w); await wait(0.6)
+            func pages(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(pages) }
+            func shown() -> NSScrollView? { pages(host).max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height } }
+            var moved = 0
+            for entry in Entries.all where entry.spot != nil {
+                AppSettings.nav.open(entry.page == "general" ? "folders" : "general"); await wait(0.4)
+                let before = shown(); AppSettings.nav.open(entry)
+                var way: [Int] = [], lit: Int?
+                for step in 0..<70 {
+                    await wait(0.016)
+                    if let s = shown(), s !== before { let y = Int(s.contentView.bounds.minY); if way.last != y { way.append(y) } }
+                    if lit == nil, AppSettings.nav.lit == entry.spot { lit = step }
+                }
+                if way.last ?? -40 > -40 { moved += 1 }
+                if env["FASTFONT_WAY"] != nil { print("      \(entry.page) \(entry.spot!): positions \(way), lit at step \(lit ?? -1)") }
+                check("settings: \(entry.page) \(entry.spot!)", AppSettings.nav.sees(entry.spot!) && lit != nil)
+            }
+            check("some of them were further down", moved > 2)
+            w.contentView = nil; w.close()
+        }
+        AppSettings.show("general"); await wait(0.5); check("the settings window", AppSettings.nav.sees("look"))
+        AppSettings.window.window?.close()
+        await lib.finish()
+        let again = try? await LibraryStore(folder: Place.data).load(); let kept = again?.document; check("everything is saved", kept?.claims == lib.document.claims && kept?.collections == lib.document.collections && kept?.favorites == lib.document.favorites && kept?.sources.map(\.id) == lib.document.sources.map(\.id) && again?.faces.count == lib.fonts.faces.count)
+    }
+
+    /// Google families that are only opened to try them.
+    private static func trials() async {
+        let google = GoogleFonts.shared, lib = Library.shared, b = Browser.shared, t = Trials.shared, fm = FileManager.default
+        func family(_ name: String) -> GoogleFamily? { google.families.first { $0.name == name } }
+        guard let one = family("Recursive") ?? google.families.first(where: { $0.isVariable && !google.has($0) }), let two = family("Pacifico"), let three = family("Caveat") else { return check("families to try", false) }
+        func place(_ f: GoogleFamily) -> URL { Trials.folder.appendingPathComponent(f.folderName) }
+        let start = Date(), d = DetailsWindow.show(.google(one))
+        check("a double-click brings all of it to try", await until(30) { !d.details.faces.isEmpty }); print("      in \(ms(start)) ms")
+        check("with its axes", (d.details.face?.axes.count ?? 0) > 1 && d.details.isTrial)
+        check("and it isn't in the library", !google.has(one) && lib.faces(of: one).isEmpty && fm.fileExists(atPath: place(one).path) && !fm.fileExists(atPath: GoogleFonts.folder.appendingPathComponent(one.folderName).path))
+        Trials.look = 0.1; Trials.rest = 0.4
+        // The sweeper is still in its long wait, so the next one is started by the next family.
+        let e = DetailsWindow.show(.google(two)); check("another one", await until(30) { !e.details.faces.isEmpty })
+        t.lookNow(); await wait(1); check("it stays while its window is open", t.faces[one.id] != nil && t.faces[two.id] != nil)
+        d.window.close(); check("and goes away some time after", await until(8) { t.faces[one.id] == nil && !fm.fileExists(atPath: place(one).path) }); check("the other one is still there", t.faces[two.id] != nil)
+        if let f = e.details.faces.first {
+            t.kept([f]) { lib.setOn(true, $0) }
+            check("switched on, it stays", await until(20) { google.has(two) && lib.state(lib.faces(of: two)) == .on && !lib.faces(of: two).isEmpty && google.busy.isEmpty })
+            check("its window goes on with the files of the library", !e.details.isTrial && !e.details.faces.isEmpty && !fm.fileExists(atPath: place(two).path))
+        }
+        e.window.close(); await wait(0.8); check("also with its window closed", google.has(two))
+        b.compared = []; b.compare([.google(three)]); check("compared without keeping it", await until(30) { !b.compared.isEmpty } && !google.has(three)); await wait(1); check("and it stays as long", t.faces[three.id] != nil)
+        google.with([three]) { _ in }; check("kept while compared: it goes on there", await until(20) { google.has(three) && google.busy.isEmpty && !b.compared.isEmpty && b.compared.allSatisfy { lib.fonts.byID[$0.id] != nil } })
+        b.compared = []
+        for f in [two, three] { lib.setOn(false, lib.faces(of: f)); google.remove([f.folderName]) }
+        check("and all is gone again", await until(10) { !google.has(two) && !google.has(three) && t.faces.isEmpty }); Trials.look = 60; Trials.rest = 1800
+    }
+
+    // MARK: Speed
+
+    private static var gap = 0.0
+    private static func speed() async {
+        // The longest time the main thread didn't answer.
+        var last = CACurrentMediaTime(), running = true
+        Task { while running { try? await Task.sleep(for: .milliseconds(1)); let now = CACurrentMediaTime(); gap = max(gap, now - last); last = now } }
+        func measured(_ name: String, _ work: () async -> Void) async { gap = 0; last = CACurrentMediaTime(); let t = Date(); await work(); print("\(name): \(ms(t)) ms, longest wait \(Int(gap * 1000)) ms") }
+        let b = Browser.shared
+        b.go(.all); await b.settled(); await wait(1)
+        await measured("search") { for w in ["h", "he", "hel", "helv"] { b.search = w; await b.settled() } }
+        b.search = ""; await b.settled(); await wait(0.3)
+        await measured("active") { b.go(.active); await b.settled() }
+        await measured("all") { b.go(.all); await b.settled() }
+        if let grid = find(GridView.self, in: MainWindow.shared.window?.contentView), let s = grid.enclosingScrollView {
+            await measured("scrolling 600 steps") { for i in 0..<600 { grid.scroll(NSPoint(x: 0, y: CGFloat(i) * 60)); s.reflectScrolledClipView(s.contentView); await wait(0.004) } }
+            await measured("size slider") { for i in 0..<40 { Prefs.shared.size = 24 + Double(i); await wait(0.016) } }
+            Prefs.shared.size = 32
+        }
+        running = false
+        print("memory: \(memory()) MB")
+        var use = rusage(); getrusage(RUSAGE_SELF, &use); let before = Double(use.ru_utime.tv_sec + use.ru_stime.tv_sec) + Double(use.ru_utime.tv_usec + use.ru_stime.tv_usec) / 1e6
+        if env["FASTFONT_WAIT"] != nil { await wait(60) }
+        await wait(10); getrusage(RUSAGE_SELF, &use)
+        print("idle: \(String(format: "%.2f", (Double(use.ru_utime.tv_sec + use.ru_stime.tv_sec) + Double(use.ru_utime.tv_usec + use.ru_stime.tv_usec) / 1e6 - before) * 10)) % of one core")
+    }
+    private static func memory() -> Int {
+        var info = task_vm_info_data_t(), n = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        withUnsafeMutablePointer(to: &info) { p in p.withMemoryRebound(to: integer_t.self, capacity: Int(n)) { _ = task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &n) } }
+        return Int(info.phys_footprint >> 20)
+    }
+}
+#endif

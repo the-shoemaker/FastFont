@@ -1,0 +1,42 @@
+{
+  "fill": {
+    "solid": "extended-srgb:0.07800,0.13700,0.12500,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "wedge.svg",
+          "name": "wedge"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.25
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.1
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "ff.svg",
+          "name": "ff"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.1
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

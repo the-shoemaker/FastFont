@@ -1,0 +1,45 @@
+import AppKit
+import SwiftUI
+
+/// What About says about FastFont. The page itself comes from Parts.
+@MainActor
+enum About {
+    static let app = PartApp(
+        name: "FastFont",
+        // From the file: the running app's own icon image is only sharp at small sizes.
+        icon: Image(nsImage: Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage),
+        glow: [Color(red: 0.98, green: 0.42, blue: 0.16), Color(red: 1.0, green: 0.68, blue: 0.36)],
+        privacy: [
+            .init("On your Mac", "FastFont has no accounts, no analytics and no tracking. Your library, collections and settings stay on this Mac."),
+            .init("Your font files", "FastFont reads the folders you add and never changes the files in them. For fonts you activate it makes copies in a folder of its own."),
+            .init("Google Fonts", "FastFont connects to Google Fonts once a day for the catalog, for the previews you look at there, and for the families you open, compare or download. Google receives your IP address and which family it is about, like with any website. The sample text goes along with a preview, so that only the letters you need are loaded."),
+            .init("Updates", "If you allow it, FastFont asks GitHub once a day whether there’s a new version. You can turn that on and off on the About page."),
+            .init("Notices", "Once a day at most, when you open FastFont, it looks for notices about important updates and new features on nsbmedia.ch. The server receives your IP address and the name of the file, nothing else about you or your Mac. This stops too when you turn off Check Automatically."),
+        ],
+        policy: nil,
+        credits: [
+            .init("Google Fonts", "The catalog and the fonts you load from it. Every family shows its license under Details.", terms: "Mostly the SIL Open Font License", url: URL(string: "https://fonts.google.com")),
+            .init("Sparkle", "Finds and installs updates.", terms: "MIT License, with parts under BSD style licenses", url: URL(string: "https://sparkle-project.org"), licence: licence("Sparkle")),
+            .init("FastFont", "The source code of this app is open.", terms: "MIT License", url: source, licence: licence("FastFont")),
+        ],
+        releases: Releases.all,
+        support: URL(string: "https://github.com/the-shoemaker/FastFont/issues"), source: source)
+
+    private static let source = URL(string: "https://github.com/the-shoemaker/FastFont")
+    private static func licence(_ name: String) -> String? {
+        Bundle.main.url(forResource: name, withExtension: "txt", subdirectory: "Licences").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    }
+}
+
+/// Newest first. The build takes the version from the first line.
+enum Releases {
+    static let all: [PartApp.Release] = [
+        .init("0.3.0", day: "2026-12-30 11:56", headline: String(localized: "The first public version. Tell me what’s missing or doesn’t work."),
+              new: [String(localized: "Add your font folders and switch fonts on for every app, one by one or a whole folder at once. They stay on when FastFont is closed."),
+                    String(localized: "Google Fonts is built in and needs no account. Double-click a family to try all of it. It’s only kept if you download it, switch it on or put it somewhere."),
+                    String(localized: "Collections, favorites and smart filters that keep themselves up to date."),
+                    String(localized: "Compare fonts below each other with the same text, and play with the axes of variable fonts."),
+                    String(localized: "Finds duplicates and damaged files."),
+                    String(localized: "Undo for everything you change, from activating to deleting a collection.")]),
+    ]
+}

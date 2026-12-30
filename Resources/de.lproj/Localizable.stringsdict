@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld styles</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schnitt</string>
+			<key>other</key>
+			<string>%lld Schnitte</string>
+		</dict>
+	</dict>
+	<key>%lld of %lld active</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld von %2$lld aktiv</string>
+			<key>other</key>
+			<string>%1$lld von %2$lld aktiv</string>
+		</dict>
+	</dict>
+	<key>%lld glyphs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Glyphe</string>
+			<key>other</key>
+			<string>%lld Glyphen</string>
+		</dict>
+	</dict>
+	<key>%lld copies</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Kopie</string>
+			<key>other</key>
+			<string>%lld Kopien</string>
+		</dict>
+	</dict>
+	<key>%lld fonts</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schrift</string>
+			<key>other</key>
+			<string>%lld Schriften</string>
+		</dict>
+	</dict>
+	<key>%lld families</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Familie</string>
+			<key>other</key>
+			<string>%lld Familien</string>
+		</dict>
+	</dict>
+	<key>%lld styles go into it. The files stay where they are.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schnitt kommt hinein. Die Datei bleibt, wo sie ist.</string>
+			<key>other</key>
+			<string>%lld Schnitte kommen hinein. Die Dateien bleiben, wo sie sind.</string>
+		</dict>
+	</dict>
+	<key>All %lld styles…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schnitt …</string>
+			<key>other</key>
+			<string>Alle %lld Schnitte …</string>
+		</dict>
+	</dict>
+	<key>%lld styles, %lld active</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Schnitt, %2$lld aktiv</string>
+			<key>other</key>
+			<string>%1$lld Schnitte, %2$lld aktiv</string>
+		</dict>
+	</dict>
+	<key>at least %lld styles</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>mindestens %lld Schnitt</string>
+			<key>other</key>
+			<string>mindestens %lld Schnitte</string>
+		</dict>
+	</dict>
+	<key>at most %lld styles</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>höchstens %lld Schnitt</string>
+			<key>other</key>
+			<string>höchstens %lld Schnitte</string>
+		</dict>
+	</dict>
+	<key>%lld families couldn’t be downloaded. %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Familie liess sich nicht laden. %2$@</string>
+			<key>other</key>
+			<string>%1$lld Familien liessen sich nicht laden. %2$@</string>
+		</dict>
+	</dict>
+	<key>%lld families downloaded</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Familie geladen</string>
+			<key>other</key>
+			<string>%lld Familien geladen</string>
+		</dict>
+	</dict>
+	<key>%lld families updated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Familie aktualisiert</string>
+			<key>other</key>
+			<string>%lld Familien aktualisiert</string>
+		</dict>
+	</dict>
+	<key>Download %lld families?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Familie laden?</string>
+			<key>other</key>
+			<string>%lld Familien laden?</string>
+		</dict>
+	</dict>
+	<key>Activate %lld styles?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schnitt aktivieren?</string>
+			<key>other</key>
+			<string>%lld Schnitte aktivieren?</string>
+		</dict>
+	</dict>
+	<key>%lld fonts couldn’t be switched. %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Schrift liess sich nicht umschalten. %2$@</string>
+			<key>other</key>
+			<string>%1$lld Schriften liessen sich nicht umschalten. %2$@</string>
+		</dict>
+	</dict>
+	<key>%lld font files activated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schriftdatei aktiviert</string>
+			<key>other</key>
+			<string>%lld Schriftdateien aktiviert</string>
+		</dict>
+	</dict>
+	<key>%lld font files deactivated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schriftdatei deaktiviert</string>
+			<key>other</key>
+			<string>%lld Schriftdateien deaktiviert</string>
+		</dict>
+	</dict>
+	<key>%lld font files activated, %lld deactivated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Schriftdatei aktiviert, %2$lld deaktiviert</string>
+			<key>other</key>
+			<string>%1$lld Schriftdateien aktiviert, %2$lld deaktiviert</string>
+		</dict>
+	</dict>
+	<key>The folder and its fonts stay where they are, but %lld active fonts will be switched off.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Der Ordner und seine Schriften bleiben, wo sie sind, aber %lld aktive Schrift wird ausgeschaltet.</string>
+			<key>other</key>
+			<string>Der Ordner und seine Schriften bleiben, wo sie sind, aber %lld aktive Schriften werden ausgeschaltet.</string>
+		</dict>
+	</dict>
+	<key>%lld styles added to “%@”</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Schnitt zu «%2$@» hinzugefügt</string>
+			<key>other</key>
+			<string>%1$lld Schnitte zu «%2$@» hinzugefügt</string>
+		</dict>
+	</dict>
+	<key>%lld files copied</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei kopiert</string>
+			<key>other</key>
+			<string>%lld Dateien kopiert</string>
+		</dict>
+	</dict>
+	<key>%lld filters: %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Filter: %2$@</string>
+			<key>other</key>
+			<string>%1$lld Filter: %2$@</string>
+		</dict>
+	</dict>
+	<key>%lld matches on Google Fonts</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Treffer bei Google Fonts</string>
+			<key>other</key>
+			<string>%lld Treffer bei Google Fonts</string>
+		</dict>
+	</dict>
+	<key>%lld of your families have a newer version</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Von %lld deiner Familien gibt es eine neuere Version</string>
+			<key>other</key>
+			<string>Von %lld deiner Familien gibt es eine neuere Version</string>
+		</dict>
+	</dict>
+	<key>%lld families, %lld styles active</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Familie, %2$lld Schnitte aktiv</string>
+			<key>other</key>
+			<string>%1$lld Familien, %2$lld Schnitte aktiv</string>
+		</dict>
+	</dict>
+	<key>%lld families, %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Familie, %2$@</string>
+			<key>other</key>
+			<string>%1$lld Familien, %2$@</string>
+		</dict>
+	</dict>
+	<key>%lld unused downloads, %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld unbenutzter Download, %2$@</string>
+			<key>other</key>
+			<string>%1$lld unbenutzte Downloads, %2$@</string>
+		</dict>
+	</dict>
+	<key>Remove %lld downloads?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Download entfernen?</string>
+			<key>other</key>
+			<string>%lld Downloads entfernen?</string>
+		</dict>
+	</dict>
+	<key>%lld active font files will be switched off.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld aktive Schriftdatei wird ausgeschaltet.</string>
+			<key>other</key>
+			<string>%lld aktive Schriftdateien werden ausgeschaltet.</string>
+		</dict>
+	</dict>
+	<key>%lld downloads moved to the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Download in den Papierkorb gelegt</string>
+			<key>other</key>
+			<string>%lld Downloads in den Papierkorb gelegt</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

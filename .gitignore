@@ -1,0 +1,37 @@
+# Build output (normally in ~/Library/Caches/FastFont-build, never here)
+.build/
+.swiftpm/
+DerivedData/
+dist/
+out/
+out-cache/
+*.app
+*.zip
+*.dmg
+*.xcuserstate
+xcuserdata/
+
+# macOS, editors, agents
+.DS_Store
+.claude/
+.sync/
+
+# Never commit secrets
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+.env
+sparkle_private_key*
+
+# Working notes, only on the developer's Mac
+/PROGRESS.md
+/prompt.txt
+/docs/DECISIONS_AND_QUESTIONS.md
+/docs/HISTORY.md
+/docs/PRODUCT_SPEC.md
+/docs/ROADMAP.md
+/design/icon-ideas/
+
+# Design sources (may carry personal metadata)
+*.af
