@@ -74,7 +74,7 @@ struct Sidebar: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
-                PartFadingScroll {
+                PartFadingScroll(behind: (22, 20)) {
                     LazyVStack(alignment: .leading, spacing: 1) {
                         ForEach(start) { SidebarRow(row: $0) }
                         Color.clear.frame(height: 14)
@@ -88,14 +88,14 @@ struct Sidebar: View {
                         header("Folders", "folders", "Add Folder…") { AppMenu.addFolder() }
                         if parts.isOpen("folders") { ForEach(folders) { SidebarRow(row: $0) } }
                     }
-                    .padding(.horizontal, 10).padding(.bottom, 20)
+                    .padding(.horizontal, 10).padding(.bottom, 4)
                 }
                 .onChange(of: browser.place) { proxy.scrollTo(browser.place) }
             }
             .focusable().focusEffectDisabled()
             .onKeyPress(.upArrow) { move(-1) }.onKeyPress(.downArrow) { move(1) }
             .onKeyPress(.leftArrow) { fold(false) }.onKeyPress(.rightArrow) { fold(true) }
-            SidebarFoot()
+            SidebarFoot().zIndex(1)
         }
         .background { SidebarMaterial().ignoresSafeArea() }
         .modifier(TakesFiles(shows: false))
@@ -343,7 +343,7 @@ private struct SidebarFoot: View {
             }
             Button { AppSettings.show() } label: {
                 HStack(spacing: 8) { Image(systemName: "gearshape").font(.system(size: 13)).foregroundStyle(.secondary).frame(width: 18); Text("Settings"); Spacer(minLength: 0) }
-                    .padding(.horizontal, 20).frame(height: 40).contentShape(.rect)
+                    .padding(.horizontal, 20).frame(height: 44).contentShape(.rect)
             }
             .buttonStyle(.plain).tip("Settings", "⌘,")
         }

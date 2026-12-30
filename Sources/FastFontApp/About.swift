@@ -34,6 +34,12 @@ enum About {
 /// Newest first. The build takes the version from the first line.
 enum Releases {
     static let all: [PartApp.Release] = [
+        .init("1.1.0", day: "2026-12-30 16:59", headline: String(localized: "You can now see what takes up space, and make room."),
+              new: [String(localized: "Storage in the settings shows how much space your font folders, the downloads from Google Fonts and the copies of your active fonts take."),
+                    String(localized: "Every download from Google is listed there with its size, and whether you use it. Remove one, or all unused ones at once."),
+                    String(localized: "Open one of your folders there to see which folders inside are the largest.")],
+              better: [String(localized: "Removed downloads from Google are deleted right away and no longer go to the Trash. You can get them again at any time."),
+                    String(localized: "The sidebar fades out softly at the top and bottom when you scroll.")]),
         .init("1.0.0", day: "2026-12-30 13:45", headline: String(localized: "New fonts now find their own way into your folders."),
               new: [String(localized: "Drag fonts, folders or a ZIP from your downloads into FastFont. It unpacks them, gives the files clean names and puts them into the folder you choose, together with their license."),
                     String(localized: "Drop them on a folder in the sidebar and they go right in. Anywhere else, a window shows what was found and asks where to put it."),

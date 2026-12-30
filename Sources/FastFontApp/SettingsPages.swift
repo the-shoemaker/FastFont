@@ -6,7 +6,7 @@ import SwiftUI
 @MainActor
 enum AppSettings {
     static let nav = PartNav(start: "general", defaults: Place.defaults) { Entries.all }
-    static let groups = [[PartTab("general", "General", "gearshape"), PartTab("google", .ready("Google Fonts"), "globe"), PartTab("folders", "Folders", "folder")]]
+    static let groups = [[PartTab("general", "General", "gearshape"), PartTab("google", .ready("Google Fonts"), "globe"), PartTab("folders", "Folders", "folder"), PartTab("storage", "Storage", "internaldrive")]]
     static var window = make(NSWindow.self)
     static func make(_ kind: NSWindow.Type) -> PartWindow {
         PartWindow(title: String(localized: "FastFont Settings"), nav: nav, defaults: Place.defaults, kind: kind) {
@@ -18,6 +18,9 @@ enum AppSettings {
             switch id {
             case "google": GooglePage()
             case "folders": FoldersPage()
+            case "storage/google": DownloadsPage()
+            case _ where id.hasPrefix("storage"):
+                if let s = Library.shared.document.sources.first(where: { id == "storage/" + $0.id.uuidString }) { FolderPage(source: s) } else { StoragePage() }
             case _ where PartAbout.pages.contains(id): PartAbout(About.app, page: id, updates: Updater.shared.card)
             default: GeneralPage()
             }
@@ -59,9 +62,7 @@ struct GooglePage: View {
         PartPage("Google Fonts") {
             PartCard("Downloads") {
                 PartPicker(String(localized: "Files"), note: prefs.variableFiles ? String(localized: "One file with all weights, where Google has one.") : String(localized: "A file of its own for each weight. For apps that don’t know variable fonts."), segmented: true, selection: $prefs.variableFiles) { Text("Variable").tag(true); Text("One per Style").tag(false) }.partSpot("files")
-                LabeledContent {
-                    Button("Remove Unused") { google.remove(google.unused) }.disabled(google.unused.isEmpty)
-                } label: { Text("Unused Downloads"); Text(google.unused.isEmpty ? "Every download is active, a favorite or in a collection." : "\(google.unused.count) families, \(google.size(google.unused))") }.partSpot("unused")
+                PartLink("Manage Downloads", page: "storage/google")
             }
             PartCard("Catalog", note: google.problem == nil ? "This works right away, without an account or a key. FastFont loads the public list of Google Fonts once a day." : nil) {
                 LabeledContent {
@@ -122,12 +123,19 @@ enum Entries {
          PartEntry(.ready(partSay("Show Welcome Again", "Willkommen nochmals zeigen")), page: "general", also: "introduction, first start, tutorial, setup, Einführung, erster Start, Show Welcome Again, Willkommen", spot: "welcome"),
          PartEntry(.ready("Google Fonts"), page: "google", also: "web fonts, provider, Schriften laden"),
          PartEntry("Files", page: "google", section: "Downloads", also: "variable, static, weights, statisch, variabel", spot: "files"),
-         PartEntry("Unused Downloads", page: "google", section: "Downloads", also: "clear, clean, delete, trash, disk space, löschen, aufräumen, Papierkorb, Speicherplatz", spot: "unused"),
          PartEntry("Catalog", page: "google", section: "Catalog", also: "refresh, reload, list, API key, account, aktualisieren, Liste, Schlüssel, Konto", spot: "catalog"),
-         PartEntry("Folders", page: "folders", also: "location, path, storage, Speicherort, Pfad"),
+         PartEntry("Folders", page: "folders", also: "location, path, Speicherort, Pfad"),
          PartEntry("Active Fonts", page: "folders", section: "Active Fonts", also: "activation folder, Library, aktive Schriften", spot: "activation"),
          PartEntry("Google Fonts Folder", page: "folders", section: "Downloads", also: "provider folder, Ordner", spot: "provider"),
-         PartEntry("Copied Files", page: "folders", section: "Downloads", also: "download copy, export, Kopien, Downloads", spot: "downloads")] + about
+         PartEntry("Copied Files", page: "folders", section: "Downloads", also: "download copy, export, Kopien, Downloads", spot: "downloads"),
+         PartEntry("Storage", page: "storage", also: "disk space, size, how much space, room, free space, Speicherplatz, Grösse, Platz, belegt, frei"),
+         PartEntry("Manage Downloads", page: "storage", section: "Google Fonts", also: "delete downloads, remove families, löschen, entfernen", spot: "manage"),
+         PartEntry("Unused Downloads", page: "storage", section: "Google Fonts", also: "clear, clean, delete, trash, disk space, löschen, aufräumen, Papierkorb, Speicherplatz", spot: "unused"),
+         PartEntry("Previews", page: "storage", section: "Google Fonts", also: "cache, clear cache, temporary files, Zwischenspeicher, Cache leeren", spot: "previews"),
+         PartEntry("Copies of Active Fonts", page: "storage", section: "Active Fonts", also: "activation folder, size, Kopien, aktive Schriften", spot: "copies")] + duplicates + about
+    }
+    private static var duplicates: [PartEntry] {
+        Library.shared.fonts.duplicateCount == 0 || Library.shared.document.sources.allSatisfy(Library.shared.isGoogle) ? [] : [PartEntry("Duplicates", page: "storage", section: "Your Folders", also: "same fonts, twice, doppelt, mehrfach", spot: "duplicates")]
     }
     /// The titles are the library's own words.
     private static var about: [PartEntry] {

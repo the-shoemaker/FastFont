@@ -246,6 +246,16 @@ enum DevTools {
                 await at(l + "tree") { b.go(.source(s.id)); if !SidebarParts.shared.open.contains(SidebarParts.key(s.id, "")) { SidebarParts.shared.toggle(s.id, "", Library.shared.fonts.folders[s.id] ?? [], deep: true) }; Library.shared.notice = .init(text: "3 font files activated", canUndo: true) }
                 SidebarParts.shared.toggle(s.id, "", Library.shared.fonts.folders[s.id] ?? [], deep: true)
             }
+            if only == nil || only!.contains(l + "sidebar") {
+                b.go(.all); main?.setContentSize(NSSize(width: 1000, height: 460)); await wait(0.8)
+                func scrolls(_ v: NSView) -> [NSScrollView] { (v as? NSScrollView).map { [$0] } ?? v.subviews.flatMap(scrolls) }
+                if let v = main?.contentView, let bar = scrolls(v).min(by: { $0.convert(NSPoint.zero, to: nil).x < $1.convert(NSPoint.zero, to: nil).x }) {
+                    print("sidebar: \(bar.convert(bar.bounds, to: nil)), insets \(bar.contentInsets), window \(main!.frame.height)")
+                    save(main, to, l + "sidebar-top")
+                    for (n, y) in [("a", 12.0), ("b", 60.0), ("c", 5000.0)] { let most = (bar.documentView?.frame.height ?? 0) - bar.contentView.bounds.height + bar.contentInsets.bottom; bar.contentView.scroll(to: NSPoint(x: 0, y: min(y - bar.contentInsets.top, most))); bar.reflectScrolledClipView(bar.contentView); await wait(0.6); save(main, to, l + "sidebar-" + n) }
+                }
+                main?.setContentSize(NSSize(width: 1180, height: 760))
+            }
             await at(l + "small", nil, 1.2) { b.go(.all); main?.setContentSize(NSSize(width: 700, height: 440)) }
             await at(l + "small-google", nil, 1.5) { b.go(Browser.googlePlace) }
             await at(l + "closed", nil, 1.2) { b.go(.all); main?.setContentSize(NSSize(width: 1000, height: 600)); MainWindow.shared.sidebar.setOpen(false) }
@@ -264,7 +274,8 @@ enum DevTools {
                     save(main?.attachedSheet, to, l + name); save(main, to, l + name + "-behind"); AddFonts.now.sheet?.cancel(); await wait(0.6)
                 }
             }
-            for page in ["general", "google", "folders", "about", "about/privacy", "about/credits", "about/releases"] { AppSettings.show(page); await at(l + "settings-" + page.replacingOccurrences(of: "/", with: "-"), AppSettings.window.window, 0.8) {} }
+            for page in ["general", "google", "folders", "storage", "storage/google", "storage/" + (Library.shared.document.sources.first { !Library.shared.isGoogle($0) }?.id.uuidString ?? ""), "about", "about/privacy", "about/credits", "about/releases"] { AppSettings.show(page); if page.hasPrefix("storage") { _ = await until { Storage.shared.isMeasured } }; await at(l + "settings-" + (page.count > 30 ? "storage-folder" : page.replacingOccurrences(of: "/", with: "-")), AppSettings.window.window, 0.8) {} }
+            print("storage measured in \(Int(Storage.shared.took * 1000)) ms, \(memory()) MB")
             AppSettings.window.window?.close()
             b.selection = Set(b.items.prefix(1).map(\.id)); QuickLook.show(nil); QuickLook.panel?.level = main!.level; QuickLook.panel?.hidesOnDeactivate = false; QuickLook.panel?.orderFrontRegardless()
             await at(l + "quicklook", QuickLook.panel, 0.8) {}
@@ -445,6 +456,10 @@ enum DevTools {
         b.go(.all); b.search = "Lobster Two"; await b.settled(); check("it is part of the library as well", b.items.contains { $0.name == "Lobster Two" })
         let place = GoogleFonts.folder.appendingPathComponent(family.folderName), pile = lib.newCollection("Pile", with: Set(lib.faces(of: family).map(\.id)))
         check("in a collection it counts as used", !google.unused.contains(family.folderName)); lib.delete(collection: pile); check("and then it doesn't", google.unused.contains(family.folderName))
+        let store = Storage.shared; store.measure(); let folderSize = FolderSize.of(place)?.bytes ?? 0
+        check("the storage page knows what a download takes", await until { store.isMeasured && folderSize > 0 && store.size(ofDownloads: [family.folderName]) == folderSize && store.size(ofDownloads: google.unused) >= folderSize })
+        check("and the user's folders", lib.document.sources.filter { !lib.isGoogle($0) }.allSatisfy { store.folders[$0.id]?.bytes ?? 0 > 0 } && store.allFolders > 0 && store.free > 0)
+        if store.previews.files > 0 { store.clearPreviews(); check("previews can be cleared", await until { store.previews.files == 0 }) } else { check("there are previews to clear", false) }
         google.setOn(true, [family]); let was = lib.faces(of: family); Ask.answer = false; google.remove([family.folderName]); await wait(0.5)
         check("declined: the download stays", FileManager.default.fileExists(atPath: place.path) && lib.state(was) == .on)
         Ask.answer = true; google.remove([family.folderName])

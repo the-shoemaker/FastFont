@@ -626,5 +626,37 @@
 			<string>%lld Dateien sind beschädigt.</string>
 		</dict>
 	</dict>
+	<key>%lld files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei</string>
+			<key>other</key>
+			<string>%lld Dateien</string>
+		</dict>
+	</dict>
+	<key>%lld styles are in more than one file. The extra files take %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Schnitt steckt in mehr als einer Datei. Die zusätzlichen Dateien brauchen %2$@.</string>
+			<key>other</key>
+			<string>%1$lld Schnitte stecken in mehr als einer Datei. Die zusätzlichen Dateien brauchen %2$@.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

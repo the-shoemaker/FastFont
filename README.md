@@ -92,6 +92,7 @@ Type with it, move the axes of a variable font, look through all its glyphs, see
 - **Collections** for projects and clients, **favorites**, and **smart filters** that fill themselves, for example all variable fonts.
 - **Search** by name, style or folder. Typos are fine.
 - **Duplicates** shows which styles you have in several places, and **Problems** which files are damaged or missing.
+- **Storage** in the settings shows what takes up space: your folders, the downloads from Google and the copies of active fonts. Unused downloads are gone with one click.
 - **Undo** works for everything, even for deleting a collection.
 - Rest the pointer on something in the sidebar to see what's in it, how much is on and how big it is.
 

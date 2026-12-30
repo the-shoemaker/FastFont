@@ -207,6 +207,9 @@ public actor GooglePreviews {
         return more.isEmpty ? usual : more.count == Set(text.filter { !$0.isWhitespace }).count ? String(more.sorted()) : usual + String(more.sorted())
     }
 
+    /// Makes room. Whatever is looked at next comes anew.
+    public func clear() { try? FileManager.default.removeItem(at: folder) }
+
     public func font(for family: GoogleFamily, text: String) async throws -> LoadedFont {
         let letters = Self.letters(for: text)
         var key = family.folderName + "-" + family.plainStyle

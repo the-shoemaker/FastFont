@@ -20,6 +20,7 @@ try await checkSearch()
 try await checkActivation()
 try await checkGoogle()
 try await checkRenderer()
+try checkSizes()
 try await checkImport()
 if env["FASTFONT_LIVE"] == "1" { try await checkLive() }
 print("\(passed) checks passed")

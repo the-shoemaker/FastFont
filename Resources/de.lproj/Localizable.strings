@@ -466,3 +466,30 @@
 "The grid fades out behind the row with sample text and filters." = "Das Raster läuft hinter der Zeile mit Beispieltext und Filtern weich aus.";
 "The window with the details stays in front when you click the info button on a card." = "Das Fenster mit den Details bleibt vorne, wenn du auf einer Karte auf den Info-Knopf klickst.";
 "New fonts now find their own way into your folders." = "Neue Schriften finden jetzt selbst in deine Ordner.";
+
+"Storage" = "Speicher";
+"Your Folders" = "Deine Ordner";
+"To make room here, delete files in the Finder. FastFont doesn’t do that for you." = "Um hier Platz zu schaffen, löschst du Dateien im Finder. FastFont macht das nicht für dich.";
+"Manage Downloads" = "Downloads verwalten";
+"Clear Previews" = "Vorschauen löschen";
+"Previews" = "Vorschauen";
+"Tiny files that show the catalog without waiting. They come back as you look through it." = "Winzige Dateien, die den Katalog ohne Warten zeigen. Sie kommen wieder, wenn du ihn durchschaust.";
+"macOS needs a copy of every active font. It goes away when you deactivate the font." = "macOS braucht von jeder aktiven Schrift eine Kopie. Sie verschwindet, wenn du die Schrift deaktivierst.";
+"Copies of Active Fonts" = "Kopien aktiver Schriften";
+"In a collection" = "In einer Sammlung";
+"Unused" = "Unbenutzt";
+"Nothing downloaded yet." = "Noch nichts geladen.";
+"Sort By" = "Sortieren nach";
+"Size" = "Grösse";
+"All Downloads" = "Alle Downloads";
+"Remove All…" = "Alle entfernen …";
+"Files outside of folders" = "Dateien ausserhalb von Ordnern";
+"Show “%@” in the Finder" = "«%@» im Finder zeigen";
+"Free on This Mac" = "Frei auf diesem Mac";
+
+"You can now see what takes up space, and make room." = "Du siehst jetzt, was Platz braucht, und kannst aufräumen.";
+"Storage in the settings shows how much space your font folders, the downloads from Google Fonts and the copies of your active fonts take." = "«Speicher» in den Einstellungen zeigt, wie viel Platz deine Schriftordner, die Downloads von Google Fonts und die Kopien deiner aktiven Schriften brauchen.";
+"Every download from Google is listed there with its size, and whether you use it. Remove one, or all unused ones at once." = "Dort steht jeder Download von Google mit seiner Grösse und ob du ihn benutzt. Entferne einen einzelnen oder alle unbenutzten auf einmal.";
+"Open one of your folders there to see which folders inside are the largest." = "Öffne dort einen deiner Ordner und du siehst, welche Ordner darin am grössten sind.";
+"Removed downloads from Google are deleted right away and no longer go to the Trash. You can get them again at any time." = "Entfernte Downloads von Google werden gleich gelöscht und kommen nicht mehr in den Papierkorb. Du kannst sie jederzeit wieder laden.";
+"The sidebar fades out softly at the top and bottom when you scroll." = "Die Seitenleiste läuft beim Scrollen oben und unten weich aus.";
