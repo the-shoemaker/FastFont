@@ -1,6 +1,6 @@
 # How FastFont is built
 
-As of 0.3.0.
+As of 1.0.0.
 
 ## Overview
 

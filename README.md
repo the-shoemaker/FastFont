@@ -21,10 +21,11 @@
   <a href="#install">Install</a> ·
   <a href="#what-you-can-do-with-it">Features</a> ·
   <a href="#build-from-source">Build</a> ·
+  <a href="https://nsbmedia.ch/apps/fastfont">Website</a> ·
   <a href="../../issues">Feedback</a>
 </p>
 
-FastFont is new and still changing. If something is missing, odd or broken, [open an issue](../../issues). That helps a lot right now.
+FastFont is still young. If something is missing, odd or broken, [open an issue](../../issues). That helps a lot right now.
 
 ## Install
 
@@ -53,7 +54,15 @@ FastFont needs macOS 26 or later and a Mac with Apple silicon. If you allow it i
 
 Every font, family, collection and folder has a switch. Turn it on and the font is there in every app. It stays on after FastFont is closed, and nothing keeps running in the background.
 
-Your files are never changed. FastFont reads the folders you add and puts copies of the active fonts into a folder of its own. If a font is on because of two collections, it stays on until you've switched off both.
+Your files are never changed by that. FastFont reads the folders you add and puts copies of the active fonts into a folder of its own. If a font is on because of two collections, it stays on until you've switched off both.
+
+### Drag new fonts in
+
+<img src="docs/screenshots/add.png" width="560" alt="A window that shows the three families in a downloaded ZIP and asks where they should go">
+
+Drag a ZIP, a folder or single files from your downloads onto a folder in the sidebar. FastFont unpacks them, gives the files clean names, makes a folder for each family and keeps the license with it. Drop them anywhere else, and a window shows what was found and asks where to put it.
+
+If the same styles come as variable font, OTF and TTF, you only get one of them, and you choose which. What you already have is left out. Your originals stay where they are, and one undo takes everything back out.
 
 ### Google Fonts, without an account
 
@@ -96,6 +105,7 @@ FastFont speaks English and German and follows the language of your Mac.
 
 - It can't switch off the fonts that come with macOS. Nobody can.
 - It reads TTF, OTF, TTC and OTC. Web fonts (WOFF) don't show up.
+- It unpacks ZIP, RAR, 7z and tar. An archive with a password has to be opened in the Finder first.
 - A TTC file with several fonts in it can only be switched on as a whole.
 - Some apps only notice a new font after they're opened again.
 
@@ -107,7 +117,7 @@ No account, no analytics, no tracking. Your library stays on your Mac. FastFont 
 - **GitHub**, once a day to look for a new version, only if you allow it.
 - **nsbmedia.ch**, once a day at most to look for notices about important updates, only if you allow the update check. The server sees your IP address and the name of the file.
 
-You can switch the last two off together in Settings, under About.
+You can switch the last two off together in Settings, under About. The [privacy policy](https://nsbmedia.ch/datenschutz/fastfont) has all of it in detail.
 
 ## Build from source
 

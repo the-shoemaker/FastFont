@@ -41,7 +41,7 @@ final class DetailsWindow: NSObject, NSWindowDelegate {
 
     private init(_ item: BrowserItem) {
         key = item.id; details = Details(item)
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 640), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        window = MainWindow.kind.init(contentRect: NSRect(x: 0, y: 0, width: 860, height: 640), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         super.init()
         window.title = item.name; window.titleVisibility = .hidden; window.titlebarAppearsTransparent = true; window.isReleasedWhenClosed = false; window.tabbingMode = .disallowed
         let host = NSHostingView(rootView: DetailsPage(details: details).frame(minWidth: 620, maxWidth: .infinity, minHeight: 420, maxHeight: .infinity))

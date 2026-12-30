@@ -17,6 +17,16 @@ enum DevTools {
         override var isKeyWindow: Bool { true }
         override var isMainWindow: Bool { true }
         override var canBecomeKey: Bool { true }
+        /// Coloured like the active window, without taking the focus from anybody.
+        @objc(_hasActiveAppearance) func looksActive() -> Bool { true }
+        @objc(_hasKeyAppearance) func looksKey() -> Bool { true }
+        @objc(_hasMainAppearance) func looksMain() -> Bool { true }
+        static func looksLikeActiveApp() {
+            guard let m = class_getInstanceMethod(NSApplication.self, #selector(getter: NSApplication.isActive)) else { return }
+            let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
+            method_setImplementation(m, imp_implementationWithBlock(yes))
+            NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
+        }
         override func constrainFrameRect(_ r: NSRect, to screen: NSScreen?) -> NSRect { r }
     }
     private typealias Shot = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> CGImage?
@@ -35,6 +45,7 @@ enum DevTools {
             MainWindow.kind = TestWindow.self; MainWindow.present = behind; DetailsWindow.present = behind; Tips.present = behind
             AppSettings.window = AppSettings.make(TestWindow.self); AppSettings.window.present = behind
         }
+        if env["FASTFONT_DEMO"] != nil, !isReal { TestWindow.looksLikeActiveApp() }
         Ask.answer = true; begun = Date()
         MainWindow.shared.show()
         Task {
@@ -281,7 +292,11 @@ enum DevTools {
         lib.setOn(true, faces("Yeseva One", "Nunito", "Fraunces", "Inter", "JetBrains Mono", "Bricolage Grotesque", "Playfair Display", "Dancing Script", "Bebas Neue", "Lora", "Rubik")); _ = await until(20) { lib.switching == nil }
         await GoogleFonts.shared.open(); _ = await until(20) { !GoogleFonts.shared.families.isEmpty }; await wait(1); lib.notice = nil
         if let s = lib.document.sources.first { for f in ["", say("Clients", "Kunden")] { SidebarParts.shared.toggle(s.id, f, lib.fonts.folders[s.id] ?? [], deep: false) } }
-        func at(_ name: String, _ w: NSWindow? = nil, _ pause: Double = 1.5, _ set: () async -> Void = {}) async { await set(); await b.settled(); await wait(pause); save(w ?? main, to, name) }
+        func at(_ name: String, _ w: NSWindow? = nil, _ pause: Double = 1.5, _ set: () async -> Void = {}) async { 
+            await set(); await b.settled(); await wait(0.5)
+            if let w = w ?? main { w.resignKey(); w.resignMain(); w.becomeMain(); w.becomeKey() }
+            await wait(pause); save(w ?? main, to, name)
+        }
         func item(_ name: String) -> BrowserItem? { b.items.first { $0.name == name } }
         main?.setContentSize(NSSize(width: 1280, height: 800)); p.mode = .grid; p.size = 34
         for look in ["light", "dark"] {
@@ -292,6 +307,10 @@ enum DevTools {
             await at(l + "compare") { b.go(.all); await b.settled(); b.compared = []; b.compare(["Fraunces", "Lora", "Newsreader", "Literata", "Playfair Display"].compactMap(item)) }
             b.go(.all); await b.settled()
             if let i = item("Fraunces") { let d = DetailsWindow.show(i); await at(l + "text", d.window) { d.details.tab = .text }; await at(l + "glyphs", d.window) { d.details.tab = .glyphs }; d.window.close() }
+            if let file = env["FASTFONT_ADD"], let id = lib.document.sources.first?.id {
+                AddFonts.start([URL(fileURLWithPath: file)], to: .folder(.init(source: id))); _ = await until { AddFonts.now.sheet?.found != nil }; await wait(1.5)
+                save(main?.attachedSheet, to, l + "add"); AddFonts.now.sheet?.cancel(); await wait(0.8)
+            }
             Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 200, height: 30), .trailing, true, AnyView(PlaceCard(place: .collection(cafe), title: "Café Morgenrot", symbol: "square.stack"))); await at(l + "card", Tips.shared.window); Tips.shared.hide()
         }
     }

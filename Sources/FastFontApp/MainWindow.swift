@@ -30,7 +30,7 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
         let bar = NSToolbar(identifier: "main-2")
         bar.delegate = self; bar.displayMode = .iconOnly; bar.allowsUserCustomization = true; bar.autosavesConfiguration = Place.test == nil
         w.toolbar = bar
-        // New since 0.4. A toolbar that was changed before gets the button once, and keeps it only if nobody takes it out.
+        // New since 1.0. A toolbar that was changed before gets the button once, and keeps it only if nobody takes it out.
         if !Place.defaults.bool(forKey: "toolbarKnowsAdd") {
             Place.defaults.set(true, forKey: "toolbarKnowsAdd")
             if !bar.items.contains(where: { $0.itemIdentifier == ID.add }) { bar.insertItem(withItemIdentifier: ID.add, at: bar.items.firstIndex { $0.itemIdentifier == ID.search } ?? bar.items.count) }
