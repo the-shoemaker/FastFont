@@ -205,7 +205,9 @@ enum DevTools {
         s.about.automaticUpdates?.set(true); check("the answer counts", u.checks); await wait(1); check("and stays", u.checks)
         s.screen = nil; u.tryOut()
         check("a new version is ready", await until(90) { u.ready }); print("found: \(u.available ?? "nothing")")
-        print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); NSApp.terminate(nil)
+        print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); fflush(stdout)
+        // Not from in here: the app saves before it quits, and that would wait for this task forever.
+        RunLoop.main.perform { NSApp.terminate(nil) }
     }
 
     // MARK: The main tasks
