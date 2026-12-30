@@ -7,7 +7,7 @@ import SwiftUI
 ///   FASTFONT_TEST=<folder>   a library of its own, so nothing real is touched
 ///   FASTFONT_SHOTS=<folder>  takes pictures of every page
 ///   FASTFONT_DEMO=<folder>   the pictures for the README instead, with the fonts in this folder and an empty library
-///   FASTFONT_FLOW=1          goes through the main tasks and checks the results
+///   FASTFONT_FLOW=1          goes through the main tasks and checks the results. FASTFONT_FLOW=add only adds fonts
 ///   FASTFONT_UPDATE=1        gets the newest version from the feed and quits, so that it is installed. With FASTFONT_UPDATES=1
 ///   FASTFONT_SPEED=1         measures scrolling, searching and switching
 @MainActor
@@ -44,7 +44,7 @@ enum DevTools {
             await Browser.shared.settled()
             if let to = env["FASTFONT_SHOTS"] { if let fonts = env["FASTFONT_DEMO"] { await readme(to, fonts) } else { await pictures(to) } }
             if env["FASTFONT_CLICKS"] != nil { await clicks() }
-            if env["FASTFONT_FLOW"] != nil { await flow(); await clicks() }
+            if env["FASTFONT_FLOW"] == "add" { await adding() } else if env["FASTFONT_FLOW"] != nil { await flow(); await clicks() }
             if env["FASTFONT_UPDATE"] != nil { await update(); return }
             if env["FASTFONT_SPEED"] != nil { await speed() }
             print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); exit(failed == 0 ? 0 : 1)
@@ -105,6 +105,91 @@ enum DevTools {
         lib.delete(collection: c); b.compared = kept; b.go(.all); await b.settled(); await wait(0.3)
     }
 
+    /// Fonts nobody has yet: the system's, with a few bytes more.
+    private static func parcel() -> URL? {
+        guard let test = Place.test else { return nil }
+        let fm = FileManager.default, home = test.appendingPathComponent("Incoming"), pack = home.appendingPathComponent("Parcel"), from = "/System/Library/Fonts/Supplemental/"
+        try? fm.removeItem(at: home); try? fm.createDirectory(at: pack.appendingPathComponent("fonts"), withIntermediateDirectories: true)
+        for (font, name) in [("Georgia", "g1"), ("Georgia Bold", "g2"), ("Verdana", "v1"), ("Verdana Bold Italic", "v2")] { guard var d = try? Data(contentsOf: URL(fileURLWithPath: from + font + ".ttf")) else { return nil }; d.append(contentsOf: [0, 0, 0, 0]); try? d.write(to: pack.appendingPathComponent("fonts/\(name).ttf")) }
+        try? Data("Be kind".utf8).write(to: pack.appendingPathComponent("License.txt")); try? Data("w".utf8).write(to: pack.appendingPathComponent("fonts/web.woff2"))
+        let zip = Process(); zip.executableURL = URL(fileURLWithPath: "/usr/bin/ditto"); zip.arguments = ["-c", "-k", "--keepParent", pack.path, home.appendingPathComponent("Parcel.zip").path]; try? zip.run(); zip.waitUntilExit()
+        return home.appendingPathComponent("Parcel.zip")
+    }
+    /// Drops a file at every height of the window's sidebar or page, until something came of it.
+    private static func drop(file: URL, x: CGFloat, until done: () -> Bool) async {
+        guard let window = MainWindow.shared.window, let content = window.contentView else { return }
+        let board = NSPasteboard(name: .init("ch.fastfont.check")); board.clearContents(); board.writeObjects([file as NSURL])
+        // The innermost view gets it, as with a real mouse.
+        func all(_ v: NSView) -> [NSView] { v.subviews.reversed().flatMap(all) + (v.registeredDraggedTypes.isEmpty ? [] : [v]) }
+        let targets = all(content)
+        for y in stride(from: content.bounds.height - 100, to: 60, by: -15) {
+            let drag = Drag(board, window, NSPoint(x: x, y: y))
+            for t in targets where t.convert(t.bounds, to: nil).contains(drag.draggingLocation) {
+                guard !t.draggingEntered(drag).isEmpty || !t.draggingUpdated(drag).isEmpty else { t.draggingExited(drag); continue }
+                if t.prepareForDragOperation(drag), t.performDragOperation(drag) { t.concludeDragOperation(drag) }
+                break
+            }
+            await wait(0.25); _ = await until(10) { AddFonts.now.busy == 0 }
+            if env["FASTFONT_WAY"] != nil { print("      at \(y): sheet \(AddFonts.now.sheet != nil), notice \(Library.shared.notice?.text ?? "none")") }
+            if done() { break }
+            AddFonts.now.sheet?.cancel(); await wait(0.3)
+        }
+        board.releaseGlobally()
+    }
+    private static func adding() async {
+        let lib = Library.shared, b = Browser.shared, fm = FileManager.default
+        guard let test = Place.test, let zip = parcel() else { return check("fonts to add", false) }
+        let mine = test.appendingPathComponent("Mine"), clients = mine.appendingPathComponent("Clients")
+        try? fm.removeItem(at: mine); try? fm.createDirectory(at: clients, withIntermediateDirectories: true); try? fm.copyItem(atPath: "/System/Library/Fonts/Supplemental/Impact.ttf", toPath: clients.path + "/Impact.ttf")
+        lib.addFolders([mine]); guard let source = lib.document.sources.last?.id else { return check("a folder to add to", false) }
+        guard await until(20, { lib.fonts.bySource[source]?.isEmpty == false }) else { return check("a folder to add to", false) }
+        func files() -> Set<String> { Set((fm.enumerator(atPath: mine.path)?.allObjects as? [String] ?? []).filter { $0.contains(".") }) }
+        let wanted: Set = ["Georgia/Georgia-Regular.ttf", "Georgia/Georgia-Bold.ttf", "Georgia/License.txt", "Verdana/Verdana-Regular.ttf", "Verdana/Verdana-BoldItalic.ttf", "Verdana/License.txt"], before = files()
+
+        // Onto a folder in the sidebar, right in.
+        for part in ["collections", "filters"] where SidebarParts.shared.isOpen(part) { SidebarParts.shared.toggle(part) }
+        await wait(0.5)
+        await drop(file: zip, x: 110) { files() != before }
+        check("a ZIP dropped on a folder goes right in", files() == before.union(wanted)); if files() != before.union(wanted) { print("      \(files().sorted())") }
+        _ = await until { lib.notice?.canUndo == true }; await b.settled()
+        check("and is shown there", b.place == .source(source) && Set(b.selected.map(\.name)) == ["Georgia", "Verdana"])
+        lib.undo.undo(); _ = await until { files() == before }; check("undo takes it out again", files() == before)
+        _ = await until { lib.fonts.bySource[source]?.count == 1 }; check("also from the list", lib.fonts.bySource[source]?.count == 1); await wait(0.3)
+
+        // Anywhere else, with the window.
+        b.go(.folder(source, "Clients")); await b.settled(); await wait(0.3)
+        await drop(file: zip, x: 700) { AddFonts.now.sheet != nil }
+        guard let add = AddFonts.now.sheet else { return check("dropped on the page, a window asks", false) }
+        _ = await until { add.found != nil }
+        if env["FASTFONT_WAY"] != nil { print("      \(add.goal) \(add.found?.families.map(\.name) ?? ["nothing"]) \(add.found?.damaged ?? -1) \(add.nothing) of \(source)") }
+        check("dropped on the page, a window asks", add.found?.families.count == 2 && add.goal == .folder(.init(source: source, path: "Clients")))
+        _ = await until(3) { MainWindow.shared.window?.attachedSheet != nil }; check("and is there", MainWindow.shared.window?.attachedSheet != nil)
+        add.left = ["verdana"]; add.activates = true; add.add()
+        _ = await until { AddFonts.now.sheet == nil && lib.notice?.canUndo == true }; await b.settled()
+        check("only what was chosen is added", files() == before.union(["Clients/Georgia/Georgia-Regular.ttf", "Clients/Georgia/Georgia-Bold.ttf", "Clients/Georgia/License.txt"]))
+        let new = (lib.fonts.bySource[source] ?? []).filter { $0.family == "Georgia" }
+        check("and switched on", new.count == 2 && lib.state(new) == .on); check("one family is shown on its own", b.place == .folder(source, "Clients/Georgia") && b.selected.count == 1)
+        AddFonts.start([zip]); _ = await until { AddFonts.now.sheet?.found != nil }
+        if let again = AddFonts.now.sheet { check("what is there already is left out", again.known == 2 && again.files.count == 2); again.again = true; check("unless it is wanted", again.files.count == 4); again.cancel() }
+        _ = await until(3) { MainWindow.shared.window?.attachedSheet == nil }
+        lib.undo.undo(); _ = await until { files() == before }; await wait(0.3); check("undo also switches off", files() == before && lib.state(new) == .off)
+
+        // A folder that isn't in the library yet, and a folder that stays where it is.
+        AddFonts.start([zip]); _ = await until { AddFonts.now.sheet?.found != nil }
+        let other = test.appendingPathComponent("Other")
+        if let a = AddFonts.now.sheet { a.goal = AddFonts.goal(for: other); a.tidy = false; a.add() }
+        _ = await until { AddFonts.now.sheet == nil && lib.notice?.canUndo == true }; await wait(0.2); Prefs.shared.tidyFonts = true
+        check("into a new folder, with the old names", fm.fileExists(atPath: other.path + "/Parcel/fonts/g1.ttf") && lib.document.sources.contains { $0.name == "Other" })
+        lib.undo.undo(); _ = await until { !lib.document.sources.contains { $0.name == "Other" } }; check("undo removes the new folder", !fm.fileExists(atPath: other.path))
+        let parcel = zip.deletingLastPathComponent().appendingPathComponent("Parcel")
+        AddFonts.start([parcel]); _ = await until { AddFonts.now.sheet?.found != nil }
+        check("folders may stay where they are", AddFonts.now.sheet?.goal == .stay); AddFonts.now.sheet?.add(); _ = await until { lib.fonts.byFamily["georgia"] != nil && lib.document.sources.contains { $0.name == "Parcel" } }
+        check("then they are only added", lib.document.sources.last?.name == "Parcel" && fm.fileExists(atPath: parcel.path + "/fonts/g1.ttf")); _ = await until(10) { lib.scanning.isEmpty }
+        for s in lib.document.sources where ["Parcel", "Mine"].contains(s.name) { lib.removeSource(s.id) }
+        for part in ["collections", "filters"] where !SidebarParts.shared.isOpen(part) { SidebarParts.shared.toggle(part) }
+        AddFonts.clear(); b.go(.all); await b.settled(); await wait(0.5)
+    }
+
     // MARK: Pictures
 
     private static func pictures(_ to: String) async {
@@ -160,6 +245,14 @@ enum DevTools {
                 d.window.close()
             }
             if let f = GoogleFonts.shared.families.first(where: { !GoogleFonts.shared.has($0) }) { let d = DetailsWindow.show(.google(f)); await at(l + "details-google", d.window, 0.2) {}; _ = await until(15) { !d.details.faces.isEmpty }; await at(l + "details-trial", d.window, 1.5) {}; await at(l + "details-trial-text", d.window, 1.5) { d.details.tab = .text }; d.window.close() }
+            // FASTFONT_ADD=<file> shows the window for added fonts with this download.
+            if let file = env["FASTFONT_ADD"] {
+                for (name, goal) in [("add", AddFonts.Goal?.none), ("add-stay", .stay)] {
+                    guard only == nil || only!.contains(l + name) else { continue }
+                    AddFonts.start([URL(fileURLWithPath: file)], to: goal); _ = await until { AddFonts.now.sheet?.found != nil }; await wait(1)
+                    save(main?.attachedSheet, to, l + name); save(main, to, l + name + "-behind"); AddFonts.now.sheet?.cancel(); await wait(0.6)
+                }
+            }
             for page in ["general", "google", "folders", "about", "about/privacy", "about/credits", "about/releases"] { AppSettings.show(page); await at(l + "settings-" + page.replacingOccurrences(of: "/", with: "-"), AppSettings.window.window, 0.8) {} }
             AppSettings.window.window?.close()
             b.selection = Set(b.items.prefix(1).map(\.id)); QuickLook.show(nil); QuickLook.panel?.level = main!.level; QuickLook.panel?.hidesOnDeactivate = false; QuickLook.panel?.orderFrontRegardless()
@@ -176,16 +269,18 @@ enum DevTools {
     private static func readme(_ to: String, _ fonts: String) async {
         try? FileManager.default.createDirectory(atPath: to, withIntermediateDirectories: true)
         let lib = Library.shared, b = Browser.shared, p = Prefs.shared, main = MainWindow.shared.window
+        /// The website shows the app in German.
+        let german = Bundle.main.preferredLocalizations.first == "de"; func say(_ en: String, _ de: String) -> String { german ? de : en }
         lib.addFolders([URL(fileURLWithPath: fonts, isDirectory: true)]); _ = await until(30) { !lib.fonts.families.isEmpty && lib.scanning.isEmpty }
         func faces(_ names: String...) -> [FontFace] { lib.fonts.families.filter { names.contains($0.name) }.flatMap { $0.styles.flatMap(\.copies) } }
         func collection(_ name: String, _ f: [FontFace]) -> UUID { lib.newCollection(name, with: Set(f.map(\.id))) }
-        let cafe = collection("Café Morgenrot", faces("Yeseva One", "Nunito", "Pacifico", "Caveat")), site = collection("Portfolio Website", faces("Fraunces", "Inter", "JetBrains Mono"))
-        _ = collection("Posters", faces("Bebas Neue", "Bungee", "Monoton", "Limelight", "Shrikhand", "Abril Fatface")); _ = collection("Wedding Cards", faces("Great Vibes", "Italiana", "Cormorant Garamond"))
-        _ = lib.newFilter("Variable Fonts", SmartFilterCriteria(variableOnly: true), automatic: false)
+        let cafe = collection("Café Morgenrot", faces("Yeseva One", "Nunito", "Pacifico", "Caveat")), site = collection(say("Portfolio Website", "Portfolio-Website"), faces("Fraunces", "Inter", "JetBrains Mono"))
+        _ = collection(say("Posters", "Plakate"), faces("Bebas Neue", "Bungee", "Monoton", "Limelight", "Shrikhand", "Abril Fatface")); _ = collection(say("Wedding Cards", "Hochzeitskarten"), faces("Great Vibes", "Italiana", "Cormorant Garamond"))
+        _ = lib.newFilter(say("Variable Fonts", "Variable Schriften"), SmartFilterCriteria(variableOnly: true), automatic: false)
         for n in ["Fraunces", "Playfair Display", "Space Grotesk", "Caveat"] { lib.toggleFavorite(faces(n)) }
         lib.setOn(true, faces("Yeseva One", "Nunito", "Fraunces", "Inter", "JetBrains Mono", "Bricolage Grotesque", "Playfair Display", "Dancing Script", "Bebas Neue", "Lora", "Rubik")); _ = await until(20) { lib.switching == nil }
         await GoogleFonts.shared.open(); _ = await until(20) { !GoogleFonts.shared.families.isEmpty }; await wait(1); lib.notice = nil
-        if let s = lib.document.sources.first { for f in ["", "Clients"] { SidebarParts.shared.toggle(s.id, f, lib.fonts.folders[s.id] ?? [], deep: false) } }
+        if let s = lib.document.sources.first { for f in ["", say("Clients", "Kunden")] { SidebarParts.shared.toggle(s.id, f, lib.fonts.folders[s.id] ?? [], deep: false) } }
         func at(_ name: String, _ w: NSWindow? = nil, _ pause: Double = 1.5, _ set: () async -> Void = {}) async { await set(); await b.settled(); await wait(pause); save(w ?? main, to, name) }
         func item(_ name: String) -> BrowserItem? { b.items.first { $0.name == name } }
         main?.setContentSize(NSSize(width: 1280, height: 800)); p.mode = .grid; p.size = 34
@@ -395,6 +490,7 @@ enum DevTools {
         AppSettings.window.window?.close()
         await lib.finish()
         let again = try? await LibraryStore(folder: Place.data).load(); let kept = again?.document; check("everything is saved", kept?.claims == lib.document.claims && kept?.collections == lib.document.collections && kept?.favorites == lib.document.favorites && kept?.sources.map(\.id) == lib.document.sources.map(\.id) && again?.faces.count == lib.fonts.faces.count)
+        await adding()
     }
 
     /// Google families that are only opened to try them.

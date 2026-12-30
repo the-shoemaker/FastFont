@@ -105,6 +105,10 @@ struct FontGrid: NSViewRepresentable {
         view.setAccessibilityLabel(String(localized: "Fonts"))
         scroll.documentView = view; scroll.drawsBackground = false; scroll.hasVerticalScroller = true; scroll.autohidesScrollers = true
         c.browser.focusList = { [weak view] in view?.window?.makeFirstResponder(view) }
+        c.browser.showSelection = { [weak view] in
+            guard let view, let first = view.selectionIndexPaths.min(), let at = view.layoutAttributesForItem(at: first)?.frame else { return }
+            if !view.visibleRect.insetBy(dx: 0, dy: 60).contains(at) { view.scrollToItems(at: [first], scrollPosition: .centeredVertically) }
+        }
         return scroll
     }
 
@@ -325,6 +329,7 @@ struct FontTable: NSViewRepresentable {
         view.setAccessibilityLabel(String(localized: "Fonts"))
         scroll.documentView = view; scroll.drawsBackground = false; scroll.hasVerticalScroller = true; scroll.autohidesScrollers = true
         c.browser.focusList = { [weak view] in view?.window?.makeFirstResponder(view) }
+        c.browser.showSelection = { [weak view] in if let view, let first = view.selectedRowIndexes.first { view.scrollRowToVisible(first) } }
         return scroll
     }
     func updateNSView(_ scroll: NSScrollView, context: Context) {

@@ -1,6 +1,5 @@
 import FastFontCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Everything beside the sidebar: the title, the controls, the fonts and the inspector.
 struct MainPage: View {
@@ -29,7 +28,7 @@ struct MainPage: View {
         .overlay(alignment: .bottom) { Toast() }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0; MainWindow.shared.fit($0, isOpen: sidebar.isOpen) }
         .onChange(of: sidebar.isOpen) { MainWindow.shared.fit(width, isOpen: sidebar.isOpen) }
-        .onDrop(of: [.fileURL], isTargeted: nil, perform: dropped)
+        .modifier(TakesFiles(shows: true))
     }
 
     /// Before the first folder there is nothing to filter.
@@ -68,18 +67,6 @@ struct MainPage: View {
         } else {
             FontTable(version: browser.version, turn: browser.turn, selection: browser.selection, size: prefs.size, text: prefs.text, active: library.active, favorites: library.document.favorites, busy: google.busy, isGoogle: browser.isGoogle).id(browser.isGoogle)
         }
-    }
-
-    /// Folders from the Finder are added. For single font files it is the folder they are in.
-    private func dropped(_ providers: [NSItemProvider]) -> Bool {
-        guard FontListCoordinator.dragged.isEmpty else { return false }
-        Task {
-            var urls: [URL] = []
-            for p in providers { if let url = try? await p.loadItem(forTypeIdentifier: UTType.fileURL.identifier) as? Data, let url = URL(dataRepresentation: url, relativeTo: nil) { urls.append(url) } }
-            let folders = urls.map { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true ? $0 : $0.deletingLastPathComponent() }
-            library.addFolders(Array(Set(folders)))
-        }
-        return true
     }
 }
 
@@ -230,6 +217,7 @@ private struct FirstStart: View {
             Image(systemName: "textformat").font(.system(size: 38)).foregroundStyle(.tertiary)
             Text("Where are your fonts?").font(.title2.bold())
             Text("Choose the folder with your font files. FastFont only reads it and never changes your files. Or start with the free fonts from Google.").foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 380)
+            Text("You can also drop fonts or a ZIP here.").font(.callout).foregroundStyle(.tertiary)
             HStack(spacing: 10) { Button("Add Folder…") { AppMenu.addFolder() }.buttonStyle(.borderedProminent); Button("Browse Google Fonts") { Browser.shared.go(Browser.googlePlace) } }.controlSize(.large).padding(.top, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, MainPage.bar)

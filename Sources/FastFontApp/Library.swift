@@ -262,6 +262,8 @@ final class Library {
         switchTask = task
         await task.value
     }
+    /// Until macOS has followed.
+    func switched() async { try? await Task.sleep(for: .milliseconds(30)); await switchTask?.value }
     private func apply(quiet: Bool) async {
         let wanted = wantedFiles(), claims = document.claims.effectivelyActiveFaceIDs
         var faces: [String: FontFace] = [:], keep = wanted
@@ -351,6 +353,12 @@ final class Library {
             edit(String(localized: "Add Folder")) { $0.sources.append(source) }
             Browser.shared.go(.source(source.id))
         }
+    }
+    /// A folder that was made just now for added fonts. Whoever calls this reads it as well.
+    func newSource(_ root: URL) -> UUID {
+        let new = FontSource(name: root.lastPathComponent, rootURL: root.standardizedFileURL, bookmark: try? root.bookmarkData(options: [.withSecurityScope]))
+        document.sources.append(new); watch(); save(); onChange?(.document)
+        return new.id
     }
     func removeSource(_ id: UUID) {
         guard let source = document.sources.first(where: { $0.id == id }) else { return }

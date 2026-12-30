@@ -43,8 +43,9 @@ final class Browser {
     var compared: [FontFace] = []
     /// The saved filter that is being changed right now.
     private(set) var editing: UUID?
-    /// Asks the list for the keyboard, or to show an item.
+    /// Asks the list for the keyboard, or to scroll to what is chosen.
     @ObservationIgnored var focusList: (() -> Void)?
+    @ObservationIgnored var showSelection: (() -> Void)?
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private(set) var byID: [String: BrowserItem] = [:]
     /// The search field, so ⌘F can reach it.

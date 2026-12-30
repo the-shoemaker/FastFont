@@ -514,5 +514,117 @@
 			<string>%lld Downloads in den Papierkorb gelegt</string>
 		</dict>
 	</dict>
+	<key>%lld items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Objekt</string>
+			<key>other</key>
+			<string>%lld Objekte</string>
+		</dict>
+	</dict>
+	<key>Add %lld Folders</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Ordner hinzufügen</string>
+			<key>other</key>
+			<string>%lld Ordner hinzufügen</string>
+		</dict>
+	</dict>
+	<key>Add %lld Fonts</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schrift hinzufügen</string>
+			<key>other</key>
+			<string>%lld Schriften hinzufügen</string>
+		</dict>
+	</dict>
+	<key>%lld families added to “%@”</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Familie zu «%2$@» hinzugefügt</string>
+			<key>other</key>
+			<string>%1$lld Familien zu «%2$@» hinzugefügt</string>
+		</dict>
+	</dict>
+	<key>Also add %lld files you already have</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Auch %lld Datei hinzufügen, die du schon hast</string>
+			<key>other</key>
+			<string>Auch %lld Dateien hinzufügen, die du schon hast</string>
+		</dict>
+	</dict>
+	<key>%lld web fonts are left out, macOS can’t use them.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Webfont bleibt weg, macOS kann ihn nicht verwenden.</string>
+			<key>other</key>
+			<string>%lld Webfonts bleiben weg, macOS kann sie nicht verwenden.</string>
+		</dict>
+	</dict>
+	<key>%lld files are damaged.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei ist beschädigt.</string>
+			<key>other</key>
+			<string>%lld Dateien sind beschädigt.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -93,6 +93,11 @@ public enum FontScanner {
         return result
     }
 
+    /// One file on its own, that isn't in a folder of the library.
+    static func read(_ url: URL, relative: String, source: UUID) -> [FontFace] {
+        let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+        return read(Found(path: url.path, relative: relative, size: Int64(values?.fileSize ?? 0), modified: values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0), source)
+    }
     private static func read(_ file: Found, _ source: UUID) -> [FontFace] {
         let url = URL(fileURLWithPath: file.path), format = url.pathExtension.uppercased()
         guard let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor], !descriptors.isEmpty else {

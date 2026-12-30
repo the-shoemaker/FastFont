@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationDidFinishLaunching(_ notification: Notification) {
         Browser.shared.start()
-        Trials.clear()
+        Trials.clear(); AddFonts.clear()
         #if DEV
         if DevTools.start() { return }
         #endif
@@ -44,12 +44,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainWindow.shared.show()
         Task {
             while !Library.shared.isLoaded { try? await Task.sleep(for: .milliseconds(50)) }
-            Library.shared.addFolders(Array(Set(urls.map { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true ? $0 : $0.deletingLastPathComponent() })))
+            AddFonts.start(urls)
         }
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard Library.shared.isLoaded else { return .terminateNow }
-        Task { await Library.shared.finish(); Trials.clear(); NSApp.reply(toApplicationShouldTerminate: true) }
+        Task { await Library.shared.finish(); Trials.clear(); AddFonts.clear(); NSApp.reply(toApplicationShouldTerminate: true) }
         return .terminateLater
     }
 }
@@ -94,6 +94,7 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
             system(m, String(localized: "Quit FastFont"), #selector(NSApplication.terminate(_:)), "q")
         }
         menu(String(localized: "File")) { m in
+            own(m, String(localized: "Add Fonts…"), #selector(addFonts(_:)), "o", .command, "plus")
             own(m, String(localized: "Add Folder…"), #selector(addFolder(_:)), "o", [.command, .shift], "folder.badge.plus")
             own(m, String(localized: "New Collection…"), #selector(newCollection(_:)), "n", [.command, .option], "rectangle.stack.badge.plus")
             own(m, String(localized: "Save as Smart Filter…"), #selector(newFilter(_:)), "", .command, "line.3.horizontal.decrease.circle")
@@ -152,6 +153,7 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
     @objc func about(_ s: Any?) { AppSettings.show("about") }
     @objc func updates(_ s: Any?) { Updater.shared.look() }
     @objc func settings(_ s: Any?) { AppSettings.show() }
+    @objc func addFonts(_ s: Any?) { AddFonts.choose() }
     @objc func addFolder(_ s: Any?) { Self.addFolder() }
     @objc func newCollection(_ s: Any?) { let b = browser; if b.selection.isEmpty { NameSheet.newCollection() } else { b.with(b.selected) { NameSheet.newCollection(with: Set($0.map(\.id))) } } }
     @objc func newFilter(_ s: Any?) { NameSheet.newFilter(browser.wanted) }

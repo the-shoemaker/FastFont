@@ -30,6 +30,11 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
         let bar = NSToolbar(identifier: "main-2")
         bar.delegate = self; bar.displayMode = .iconOnly; bar.allowsUserCustomization = true; bar.autosavesConfiguration = Place.test == nil
         w.toolbar = bar
+        // New since 0.4. A toolbar that was changed before gets the button once, and keeps it only if nobody takes it out.
+        if !Place.defaults.bool(forKey: "toolbarKnowsAdd") {
+            Place.defaults.set(true, forKey: "toolbarKnowsAdd")
+            if !bar.items.contains(where: { $0.itemIdentifier == ID.add }) { bar.insertItem(withItemIdentifier: ID.add, at: bar.items.firstIndex { $0.itemIdentifier == ID.search } ?? bar.items.count) }
+        }
         SidebarState.prepare(w, sidebar)
         w.toolbarStyle = .unified
         let host = NSHostingView(rootView: MainRoot(sidebar: sidebar).frame(minWidth: 700, maxWidth: .infinity, minHeight: 440, maxHeight: .infinity))
@@ -45,13 +50,16 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
     }
     func windowWillClose(_ notification: Notification) { QuickLook.close() }
 
+    /// Below this the title needs the room more. Adding fonts is also in the menu.
+    private static let addRoom: CGFloat = 540
     /// The search field gives way in a small window, so that it never lies over the title or the sidebar.
     func fit(_ width: CGFloat, isOpen: Bool) {
-        let hasInspector = width >= MainPage.inspectorRoom, buttons: CGFloat = hasInspector ? 262 : 212
+        let hasInspector = width >= MainPage.inspectorRoom, hasAdd = width >= Self.addRoom, buttons: CGFloat = (hasInspector ? 262 : 212) + (hasAdd ? 44 : 0)
         let field = min(max(width - (isOpen ? 0 : 118) - buttons - 104, 130), 240)
         taken = field + buttons + 10
         room = width
         if fieldWidth?.constant != field { fieldWidth?.constant = field }
+        items[ID.add]?.isHidden = !hasAdd
         items[ID.inspector]?.isHidden = !hasInspector || Browser.shared.place == .playground
     }
 
@@ -59,10 +67,10 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
 
     private enum ID {
         static let search = NSToolbarItem.Identifier("search"), filter = NSToolbarItem.Identifier("filter"), sort = NSToolbarItem.Identifier("sort"), mode = NSToolbarItem.Identifier("mode"), inspector = NSToolbarItem.Identifier("inspector")
-        static let details = NSToolbarItem.Identifier("details"), compare = NSToolbarItem.Identifier("compare"), favorite = NSToolbarItem.Identifier("favorite"), reveal = NSToolbarItem.Identifier("reveal"), toggle = NSToolbarItem.Identifier("toggle"), folder = NSToolbarItem.Identifier("addFolder"), collection = NSToolbarItem.Identifier("newCollection"), scan = NSToolbarItem.Identifier("scan")
+        static let add = NSToolbarItem.Identifier("addFonts"), details = NSToolbarItem.Identifier("details"), compare = NSToolbarItem.Identifier("compare"), favorite = NSToolbarItem.Identifier("favorite"), reveal = NSToolbarItem.Identifier("reveal"), toggle = NSToolbarItem.Identifier("toggle"), folder = NSToolbarItem.Identifier("addFolder"), collection = NSToolbarItem.Identifier("newCollection"), scan = NSToolbarItem.Identifier("scan")
     }
-    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { [.flexibleSpace, ID.search, ID.filter, ID.sort, .space, ID.mode, .space, ID.inspector] }
-    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { [ID.search, ID.filter, ID.sort, ID.mode, ID.inspector, ID.toggle, ID.details, ID.compare, ID.favorite, ID.reveal, ID.folder, ID.collection, ID.scan, .flexibleSpace, .space] }
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { [.flexibleSpace, ID.add, ID.search, ID.filter, ID.sort, .space, ID.mode, .space, ID.inspector] }
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { [ID.add, ID.search, ID.filter, ID.sort, ID.mode, ID.inspector, ID.toggle, ID.details, ID.compare, ID.favorite, ID.reveal, ID.folder, ID.collection, ID.scan, .flexibleSpace, .space] }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar inserted: Bool) -> NSToolbarItem? {
         let item: NSToolbarItem
@@ -90,6 +98,7 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
         case ID.favorite: item = button(id, String(localized: "Favorite"), "heart", #selector(AppMenu.favorite(_:)), AppMenu.shared)
         case ID.reveal: item = button(id, String(localized: "Show in Finder"), "folder", #selector(AppMenu.reveal(_:)), AppMenu.shared)
         case ID.toggle: item = button(id, String(localized: "Activate or Deactivate"), "checkmark.circle", #selector(AppMenu.toggleFonts(_:)), AppMenu.shared)
+        case ID.add: item = button(id, String(localized: "Add Fonts"), "plus", #selector(AppMenu.addFonts(_:)), AppMenu.shared)
         case ID.folder: item = button(id, String(localized: "Add Folder"), "folder.badge.plus", #selector(AppMenu.addFolder(_:)), AppMenu.shared)
         case ID.collection: item = button(id, String(localized: "New Collection"), "rectangle.stack.badge.plus", #selector(AppMenu.newCollection(_:)), AppMenu.shared)
         case ID.scan: item = button(id, String(localized: "Look for Changes"), "arrow.clockwise", #selector(AppMenu.scan(_:)), AppMenu.shared)

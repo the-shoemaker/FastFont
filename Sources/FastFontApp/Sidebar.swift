@@ -98,6 +98,7 @@ struct Sidebar: View {
             SidebarFoot()
         }
         .background { SidebarMaterial().ignoresSafeArea() }
+        .modifier(TakesFiles(shows: false))
         .accessibilityLabel("Sidebar")
     }
 
@@ -186,7 +187,13 @@ private struct SidebarRow: View {
         .onTapGesture { browser.go(row.place) }
         .onHover { isOver = $0 }
         .contextMenu { PlaceMenu(place: row.place) }
-        .modifier(TakesFonts(place: row.place, isTarget: $isTarget))
+        .modifier(TakesFonts(place: row.place, spot: row.isAway ? nil : row.source.map { .init(source: $0, path: row.path) }, isTarget: $isTarget))
+        // Held over a folder for a moment, it opens.
+        .task(id: isTarget) {
+            guard isTarget, let source = row.source, !row.children.isEmpty, !row.isOpen else { return }
+            try? await Task.sleep(for: .seconds(0.7))
+            if !Task.isCancelled { SidebarParts.shared.toggle(source, row.path, row.children, deep: false) }
+        }
         .opacity(row.isAway ? 0.55 : 1)
         .hoverCard { PlaceCard(place: row.place, title: row.title, symbol: row.symbol, isAway: row.isAway) }
         .accessibilityHint(row.isAway ? Text("This folder can’t be reached right now. Active fonts stay on.") : count.map { $0.on > 0 ? Text("\($0.all) families, \($0.on) styles active") : Text("\($0.all) families") } ?? Text(verbatim: ""))
@@ -198,9 +205,45 @@ private struct SidebarRow: View {
 
 extension UTType { static let fastFontItems = UTType(exportedAs: "ch.fastfont.items") }
 
-/// Fonts dropped on a collection go into it, on Favorites become favourites, on Compare are put side by side.
+/// Files from the Finder, dropped anywhere in the window.
+struct TakesFiles: ViewModifier {
+    /// Says so while they are held over it.
+    let shows: Bool
+    @State private var isTarget = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if shows, isTarget {
+                    VStack(spacing: 10) { Image(systemName: "plus.circle.fill").font(.system(size: 34)); Text("Drop to add fonts").font(.title3.bold()) }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(.regularMaterial).ignoresSafeArea().allowsHitTesting(false).transition(.opacity)
+                }
+            }
+            .animation(still ? nil : .easeOut(duration: 0.15), value: isTarget)
+            .onDrop(of: [.fileURL], delegate: FileDrop(isTarget: $isTarget) { AddFonts.start($0) })
+            .sheet(isPresented: Binding { shows && AddFonts.now.sheet != nil } set: { if !$0 { AddFonts.now.sheet?.cancel() } }) { if let add = AddFonts.now.sheet { AddFontsSheet(add: add) } }
+    }
+}
+/// Only takes what comes from outside. FastFont's own fonts are files as well, but they are in the library already.
+private struct FileDrop: DropDelegate {
+    @Binding var isTarget: Bool
+    let use: @MainActor ([URL]) -> Void
+    func validateDrop(info: DropInfo) -> Bool { FontListCoordinator.dragged.isEmpty && info.hasItemsConforming(to: [.fileURL]) }
+    func dropEntered(info: DropInfo) { isTarget = validateDrop(info: info) }
+    func dropExited(info: DropInfo) { isTarget = false }
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: validateDrop(info: info) ? .copy : .cancel) }
+    func performDrop(info: DropInfo) -> Bool {
+        isTarget = false
+        let files = info.itemProviders(for: [.fileURL])
+        guard validateDrop(info: info), !files.isEmpty else { return false }
+        Task { use(await AddFonts.urls(files)) }
+        return true
+    }
+}
+
+/// Fonts dropped on a collection go into it, on Favorites become favourites, on Compare are put side by side. Folders take files from the Finder.
 private struct TakesFonts: ViewModifier {
-    let place: LibraryLocation
+    let place: LibraryLocation, spot: AddFonts.Spot?
     @Binding var isTarget: Bool
     func body(content: Content) -> some View {
         switch place {
@@ -217,7 +260,8 @@ private struct TakesFonts: ViewModifier {
                 }
                 return true
             }
-        default: content
+        default:
+            if let spot { content.onDrop(of: [.fileURL], delegate: FileDrop(isTarget: $isTarget) { AddFonts.start($0, into: spot) }) } else { content }
         }
     }
 }
@@ -233,6 +277,7 @@ struct PlaceMenu: View {
             if let s = library.document.sources.first(where: { $0.id == id }) {
                 group
                 Divider()
+                Button("Add Fonts…", systemImage: "plus") { AddFonts.choose(to: .folder(.init(source: id))) }.disabled(library.away.contains(id))
                 Button("Look for Changes", systemImage: "arrow.clockwise") { Task { await library.scan(id, sure: true) } }
                 Button("Show in Finder", systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([s.rootURL]) }
                 Toggle("Show in All Fonts", isOn: Binding { s.includeInGlobalSearch } set: { library.setIncluded(id, $0) })
@@ -242,6 +287,7 @@ struct PlaceMenu: View {
         case .folder(let id, let path):
             group
             Divider()
+            Button("Add Fonts…", systemImage: "plus") { AddFonts.choose(to: .folder(.init(source: id, path: path))) }.disabled(library.away.contains(id))
             if let s = library.document.sources.first(where: { $0.id == id }) { Button("Show in Finder", systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([s.rootURL.appendingPathComponent(path)]) } }
         case .collection(let id):
             if let c = library.document.collections.first(where: { $0.id == id }) {
@@ -289,6 +335,7 @@ private struct SidebarFoot: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let s = library.switching { line(Text("Switching fonts…"), Double(s.done) / Double(max(s.all, 1))) }
+            else if AddFonts.now.busy > 0 { Late { line(Text("Adding fonts…"), nil) } }
             else if let id = library.scanning.keys.first, let part = library.scanning[id] {
                 let name = library.document.sources.first { $0.id == id }?.name ?? ""
                 // A look that takes no time doesn't need to be mentioned.
@@ -301,10 +348,10 @@ private struct SidebarFoot: View {
             .buttonStyle(.plain).tip("Settings", "⌘,")
         }
     }
-    private func line(_ text: Text, _ part: Double) -> some View {
+    private func line(_ text: Text, _ part: Double?) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             text.font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-            ProgressView(value: min(max(part, 0), 1)).progressViewStyle(.linear).controlSize(.small)
+            ProgressView(value: part.map { min(max($0, 0), 1) }).progressViewStyle(.linear).controlSize(.small)
         }
         .padding(.horizontal, 20).padding(.vertical, 6).accessibilityElement(children: .combine)
     }

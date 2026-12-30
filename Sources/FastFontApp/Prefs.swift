@@ -11,6 +11,8 @@ enum Place {
     private static let home = test ?? FileManager.default.homeDirectoryForCurrentUser
     static let activation = home.appendingPathComponent("Library/Fonts/FastFont", isDirectory: true)
     static let providers = test?.appendingPathComponent("Providers", isDirectory: true) ?? home.appendingPathComponent("Library/Application Support/FastFont/Providers", isDirectory: true)
+    /// For someone whose first fonts come out of a download.
+    static let fonts = home.appendingPathComponent("Fonts", isDirectory: true)
     static let downloads = home.appendingPathComponent("Downloads/FastFont", isDirectory: true)
 }
 
@@ -48,6 +50,9 @@ final class Prefs {
     var ownTexts: [String: String] { didSet { d.set(try? JSONEncoder().encode(ownTexts), forKey: "customSpecimens") } }
     var showsInspector: Bool { didSet { d.set(!showsInspector, forKey: "inspectorHidden") } }
     var inspectorWidth: Double { didSet { d.set(inspectorWidth, forKey: "inspectorWidth") } }
+    /// Added fonts get clean names, and of several versions this one is taken.
+    var tidyFonts: Bool { didSet { d.set(!tidyFonts, forKey: "addsFontsAsTheyAre") } }
+    var fontVersion: FontImport.Version { didSet { d.set(fontVersion.rawValue, forKey: "addsFontVersion") } }
 
     static let sizes = 16.0...96.0
     private init() {
@@ -65,6 +70,8 @@ final class Prefs {
         ownTexts = d.data(forKey: "customSpecimens").flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
         showsInspector = !d.bool(forKey: "inspectorHidden")
         inspectorWidth = d.object(forKey: "inspectorWidth") as? Double ?? 310
+        tidyFonts = !d.bool(forKey: "addsFontsAsTheyAre")
+        fontVersion = FontImport.Version(rawValue: d.string(forKey: "addsFontVersion") ?? "") ?? .variable
     }
     var texts: [SampleText] { SampleText.builtIn + ownTexts.keys.sorted().map { SampleText(name: $0, text: ownTexts[$0]!) } }
     func applyLook() { NSApp.appearance = look == .system ? nil : NSAppearance(named: look == .dark ? .darkAqua : .aqua) }
