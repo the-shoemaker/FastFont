@@ -450,6 +450,13 @@ enum DevTools {
         Ask.answer = true; google.remove([family.folderName])
         check("the download is gone and off", await until { !google.has(family) && lib.state(was) == .off && !FileManager.default.fileExists(atPath: place.path) })
         check("and its copies as well", await until { !((try? FileManager.default.contentsOfDirectory(atPath: Prefs.shared.activationFolder.path)) ?? []).contains { $0.contains("LobsterTwo") } })
+        let trash = Place.test!.appendingPathComponent("Trash"), byHand = GoogleFonts.folder.appendingPathComponent("Made by me")
+        check("nothing of it is in the Trash", !FileManager.default.fileExists(atPath: trash.appendingPathComponent(family.folderName).path))
+        if let s = lib.googleSource, let f = lib.fonts.faces.first(where: { $0.health == .valid && $0.sourceID != s.id }) {
+            try? FileManager.default.createDirectory(at: byHand, withIntermediateDirectories: true); try? FileManager.default.copyItem(at: f.url, to: byHand.appendingPathComponent(f.url.lastPathComponent))
+            await lib.scan(s.id, sure: true); google.libraryChanged(); google.remove(["Made by me"])
+            check("a folder that isn't from Google goes to the Trash", await until { !FileManager.default.fileExists(atPath: byHand.path) && FileManager.default.fileExists(atPath: trash.appendingPathComponent("Made by me/" + f.url.lastPathComponent).path) })
+        } else { check("a folder that isn't from Google goes to the Trash", false) }
         b.search = "roboto"; await b.settled(); let hits = b.googleHits; check("Google's matches are offered", hits > 3); b.searchGoogle(); await b.settled(); check("and lead there with the same words", b.isGoogle && b.search == "roboto" && b.items.count == hits)
         await trials()
         b.go(.all)

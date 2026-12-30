@@ -498,7 +498,7 @@
 			<string>%lld aktive Schriftdateien werden ausgeschaltet.</string>
 		</dict>
 	</dict>
-	<key>%lld downloads moved to the Trash</key>
+	<key>%lld downloads removed</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
 		<string>%#@n@</string>
@@ -509,9 +509,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>%lld Download in den Papierkorb gelegt</string>
+			<string>%lld Download entfernt</string>
 			<key>other</key>
-			<string>%lld Downloads in den Papierkorb gelegt</string>
+			<string>%lld Downloads entfernt</string>
 		</dict>
 	</dict>
 	<key>%lld items</key>

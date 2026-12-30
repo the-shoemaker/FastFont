@@ -150,32 +150,40 @@ final class GoogleFonts {
     static func size(of faces: [FontFace]) -> String { Dictionary(faces.map { ($0.fileID, Int64($0.size)) }, uniquingKeysWith: { a, _ in a }).values.reduce(0, +).formatted(.byteCount(style: .file)) }
     func size(_ folders: Set<String>) -> String { Self.size(of: files(in: folders)) }
 
-    /// Puts downloads into the Trash. Asks if there are several, or if one is still in use.
+    /// Deletes downloads, as Google has them again at any time. Folders Google doesn't know were put there by hand and go to the Trash.
+    /// Asks if there are several, or if one is still in use.
     func remove(_ wanted: Set<String>) {
         let library = Library.shared, folders = wanted.subtracting(busy.compactMap { byName[$0]?.folderName }), faces = files(in: folders)
+        let known = Set(families.map(\.folderName)), own = folders.subtracting(known)
         guard !faces.isEmpty else { return }
         let on = Set(faces.filter(library.isOn).map(\.fileID)).count, isUsed = faces.contains(where: library.isUsed)
         if folders.count > 1 || isUsed {
-            var text = [String(localized: "The files go to the Trash, \(Self.size(of: faces)) in all. You can download them again at any time.")]
+            var text = [String(localized: "This frees \(Self.size(of: faces)). You can download them from Google again at any time.")]
+            if !own.isEmpty { text.append(String(localized: "Folders that aren’t from Google go to the Trash.")) }
             if on > 0 { text.append(String(localized: "\(on) active font files will be switched off.")) }
             if isUsed { text.append(String(localized: "They also leave your favorites and collections.")) }
             guard Ask.sure(String(localized: "Remove \(folders.count) downloads?"), text.joined(separator: " "), String(localized: "Remove")) else { return }
         }
         Task {
             // Tests keep out of the user's Trash.
-            let root = Self.folder, isTest = Place.test != nil
+            let root = Self.folder, trash = Place.test?.appendingPathComponent("Trash", isDirectory: true)
             let (gone, problem) = await Task.detached(priority: .userInitiated) { () -> (Set<String>, String?) in
                 var gone = Set<String>(), problem: String?
                 // Only folders right inside FastFont's own one, never a link to somewhere else.
                 for name in folders where !name.isEmpty && !name.hasPrefix(".") {
                     let url = root.appendingPathComponent(name, isDirectory: true)
                     guard let kind = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]), kind.isDirectory == true, kind.isSymbolicLink != true else { continue }
-                    do { if isTest { try FileManager.default.removeItem(at: url) } else { try FileManager.default.trashItem(at: url, resultingItemURL: nil) }; gone.insert(name) } catch { problem = error.localizedDescription }
+                    do {
+                        if known.contains(name) { try FileManager.default.removeItem(at: url) } else if let trash {
+                            try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true); try FileManager.default.moveItem(at: url, to: trash.appendingPathComponent(name))
+                        } else { try FileManager.default.trashItem(at: url, resultingItemURL: nil) }
+                        gone.insert(name)
+                    } catch { problem = error.localizedDescription }
                 }
                 return (gone, problem)
             }.value
             if !gone.isEmpty { await library.removed(faces.filter { Self.download(of: $0).map(gone.contains) ?? false }) }
-            library.notice = problem.map { .init(text: String(localized: "Not every download could be removed. \($0)"), isProblem: true) } ?? .init(text: String(localized: "\(gone.count) downloads moved to the Trash"))
+            library.notice = problem.map { .init(text: String(localized: "Not every download could be removed. \($0)"), isProblem: true) } ?? .init(text: String(localized: "\(gone.count) downloads removed"))
         }
     }
 

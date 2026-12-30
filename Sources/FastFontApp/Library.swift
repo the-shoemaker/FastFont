@@ -535,7 +535,7 @@ final class Library {
 
     /// On, a favorite or in a collection.
     func isUsed(_ face: FontFace) -> Bool { isOn(face) || document.favorites.contains(face.id) || document.collections.contains { $0.faceIDs.contains(face.id) } }
-    /// Downloads were put into the Trash: nothing holds on to them any more.
+    /// Downloads were removed: nothing holds on to them any more.
     func removed(_ faces: [FontFace]) async {
         guard let source = googleSource else { return }
         let ids = Set(faces.map(\.id))

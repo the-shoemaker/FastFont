@@ -498,7 +498,7 @@
 			<string>%lld active font files will be switched off.</string>
 		</dict>
 	</dict>
-	<key>%lld downloads moved to the Trash</key>
+	<key>%lld downloads removed</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
 		<string>%#@n@</string>
@@ -509,9 +509,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>%lld download moved to the Trash</string>
+			<string>%lld download removed</string>
 			<key>other</key>
-			<string>%lld downloads moved to the Trash</string>
+			<string>%lld downloads removed</string>
 		</dict>
 	</dict>
 	<key>%lld items</key>

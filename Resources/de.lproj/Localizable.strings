@@ -354,7 +354,8 @@
 "Remove Unused" = "Unbenutzte entfernen";
 "Unused Downloads" = "Unbenutzte Downloads";
 "Every download is active, a favorite or in a collection." = "Jeder Download ist aktiv, ein Favorit oder in einer Sammlung.";
-"The files go to the Trash, %@ in all. You can download them again at any time." = "Die Dateien kommen in den Papierkorb, zusammen %@. Du kannst sie jederzeit wieder laden.";
+"This frees %@. You can download them from Google again at any time." = "Das gibt %@ frei. Du kannst sie jederzeit wieder von Google laden.";
+"Folders that aren’t from Google go to the Trash." = "Ordner, die nicht von Google sind, kommen in den Papierkorb.";
 "They also leave your favorites and collections." = "Sie verschwinden auch aus deinen Favoriten und Sammlungen.";
 "Not every download could be removed. %@" = "Nicht jeder Download liess sich entfernen. %@";
 
