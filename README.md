@@ -54,7 +54,7 @@ FastFont needs macOS 26 or later and a Mac with Apple silicon. If you allow it i
 
 Every font, family, collection and folder has a switch. Turn it on and the font is there in every app. It stays on after FastFont is closed, and nothing keeps running in the background.
 
-Your files are never changed by that. FastFont reads the folders you add and puts copies of the active fonts into a folder of its own. If a font is on because of two collections, it stays on until you've switched off both.
+Switching fonts on or off never changes your files. FastFont reads the folders you add and puts copies of the active fonts into a folder of its own. If a font is on because of two collections, it stays on until you've switched off both.
 
 ### Drag new fonts in
 
@@ -100,7 +100,8 @@ Type with it, move the axes of a variable font, look through all its glyphs, see
 - **Collections** for projects and clients, **favorites**, and **smart filters** that fill themselves, for example all variable fonts.
 - **Search** by name, style or folder. Typos are fine.
 - **Filters** by format, style, language, license and more. Any of them can become a smart filter.
-- **Duplicates** shows which styles you have in several places, and **Problems** which files are damaged or missing.
+- **Duplicates** shows which styles you have in several places. **Clean Up** lists the folders that share fonts, you tick where to keep them, and the other copies are put away. Licenses and details that only one copy had are added to the ones that stay, and you can bring everything back.
+- **Problems** shows which files are damaged or missing.
 - **Storage** in the settings shows what takes up space: your folders, the downloads from Google and the copies of active fonts. Unused downloads are gone with one click.
 - **Undo** works for everything, even for deleting a collection.
 - Rest the pointer on something in the sidebar to see what's in it, how much is on and how big it is.
@@ -115,7 +116,7 @@ FastFont speaks English and German and follows the language of your Mac.
 
 - It can't switch off the fonts that come with macOS. Nobody can.
 - It reads TTF, OTF, TTC and OTC. Web fonts (WOFF) don't show up.
-- Coming from FontBase? Under Settings, General, one button brings its folder, collections and active fonts over. FontBase keeps everything it has.
+- Coming from FontBase? Under Settings, Folders, one button brings its folder, collections and active fonts over. FontBase keeps everything it has.
 - It unpacks ZIP, RAR, 7z and tar. An archive with a password has to be opened in the Finder first.
 - A TTC file with several fonts in it can only be switched on as a whole.
 - Some apps only notice a new font after they're opened again.

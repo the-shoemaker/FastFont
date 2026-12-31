@@ -109,12 +109,13 @@ struct ColoursPanel: View {
     let stage: Stage
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // The way back isn't one color among many.
+            WideSwatch(id: "", paper: Color(nsColor: .textBackgroundColor), letters: .primary, isOn: stage.chosen == nil) { stage.wear(nil) }
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(62), spacing: 10), count: 4), spacing: 12) {
-                Swatch(id: "", paper: Color(nsColor: .textBackgroundColor), letters: .primary, isOn: stage.chosen == nil) { stage.wear(nil) }
                 ForEach(Colours.all, id: \.id) { c in Swatch(id: c.id, paper: c.paper, letters: c.letters, isOn: stage.id == c.id) { stage.wear(c) } }
-                Swatch(id: Colours.ownID, paper: stage.own.paper, letters: stage.own.letters, isOn: stage.id == Colours.ownID) { stage.wear(stage.own) }
             }
             Divider()
+            WideSwatch(id: Colours.ownID, paper: stage.own.paper, letters: stage.own.letters, isOn: stage.id == Colours.ownID) { stage.wear(stage.own) }
             HStack(spacing: 12) {
                 picker("Background", { $0.ground }) { Colours(id: Colours.ownID, ground: $0, ink: $1.ink) }
                 picker("Text", { $0.ink }) { Colours(id: Colours.ownID, ground: $1.ground, ink: $0) }
@@ -130,6 +131,26 @@ struct ColoursPanel: View {
     }
     private func picker(_ title: LocalizedStringKey, _ get: @escaping (Colours) -> UInt32, _ make: @escaping (UInt32, Colours) -> Colours) -> some View {
         ColorPicker(title, selection: Binding { Colours.colour(get(stage.chosen ?? stage.own)) } set: { stage.wear(make(Colours.number($0), stage.chosen ?? stage.own)) }, supportsOpacity: false).fixedSize()
+    }
+}
+
+/// A choice of its own over the whole width: how it usually looks, and the colours somebody mixed.
+private struct WideSwatch: View {
+    let id: String, paper: Color, letters: Color, isOn: Bool, pick: () -> Void
+    @State private var isOver = false
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous), small = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        Button(action: pick) {
+            HStack(spacing: 11) {
+                Text(verbatim: "Aa").font(.system(size: 16, weight: .medium, design: .serif)).foregroundStyle(letters).frame(width: 46, height: 32).background(paper, in: small).overlay { small.strokeBorder(Color.primary.opacity(0.14)) }
+                Text(Colours.name(id)).font(.system(size: 13, weight: .medium))
+                Spacer(minLength: 0)
+                if isOn { Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true) }
+            }
+            .padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(Color.primary.opacity(isOn ? 0.1 : isOver ? 0.08 : 0.045), in: shape).contentShape(shape)
+        }
+        .buttonStyle(.plain).onHover { o in withAnimation(.easeOut(duration: 0.12)) { isOver = o } }
+        .accessibilityLabel(Colours.name(id)).accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

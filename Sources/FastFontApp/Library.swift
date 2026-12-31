@@ -56,6 +56,7 @@ final class Library {
             document = loaded.document; fonts = index
             active = wantedFiles()
             isLoaded = true
+            Browser.shared.open()
             onChange?(.fonts); count()
             if loaded.usedBackup { notice = Notice(text: String(localized: "The library file was damaged. FastFont opened the last good copy."), isProblem: true) }
             _ = try? await service.adopt(fonts.faces, in: Prefs.shared.activationFolder)
@@ -142,7 +143,9 @@ final class Library {
 
     // MARK: Looking through folders
 
-    func scan(_ id: UUID, sure: Bool = false) async {
+    /// `isOwn`: files that FastFont itself has just moved.
+    func scan(_ id: UUID, sure: Bool = false, isOwn: Bool = false) async {
+        if isPaused, !isOwn { missed.insert(id); return }
         guard let source = document.sources.first(where: { $0.id == id }) else { return }
         let turn = (generation[id] ?? 0) + 1
         generation[id] = turn
@@ -174,7 +177,7 @@ final class Library {
         await publishAll(fonts.faces.filter { $0.sourceID != id } + result.faces + missing)
 
         // Fonts that turn up in a folder or filter that switches on new ones by itself.
-        if !known.isEmpty, !result.added.isEmpty { switchOnNew(result.added, in: source) }
+        if !known.isEmpty, !result.added.isEmpty, !isOwn { switchOnNew(result.added, in: source) }
         save()
         if document.claims.effectivelyActiveFaceIDs != claimed || !result.moved.isEmpty || !missing.isEmpty { await settle(quiet: true) }
         else if result.faces.contains(where: { result.added.contains($0.id) == false && active.contains($0.fileID) }) { await settle(quiet: true) }
@@ -351,6 +354,7 @@ final class Library {
             }
             let source = FontSource(name: root.lastPathComponent, rootURL: root, bookmark: try? root.bookmarkData(options: [.withSecurityScope]))
             edit(String(localized: "Add Folder")) { $0.sources.append(source) }
+            SidebarParts.shared.hide("folders", false)
             Browser.shared.go(.source(source.id))
         }
     }
@@ -412,6 +416,7 @@ final class Library {
         while document.collections.contains(where: { $0.name == free }) { free = "\(name) \(n)"; n += 1 }
         let new = FontCollection(name: free, faceIDs: ids, autoActivateNewFonts: automatic)
         edit(String(localized: "New Collection")) { d in d.collections.append(new); if automatic, !ids.isEmpty { d.claims.add(owner: Owner.collection(new.id), faces: ids) } }
+        SidebarParts.shared.hide("collections", false)
         return new.id
     }
     func rename(collection id: UUID, _ name: String) { edit(String(localized: "Rename")) { d in if let i = d.collections.firstIndex(where: { $0.id == id }) { d.collections[i].name = name } } }
@@ -445,6 +450,7 @@ final class Library {
     @discardableResult func newFilter(_ name: String, _ criteria: SmartFilterCriteria, automatic: Bool) -> UUID {
         let new = SmartFontFilter(name: name, criteria: criteria, autoActivateNewMatches: automatic)
         edit(String(localized: "New Smart Filter")) { $0.smartFilters.append(new) }
+        SidebarParts.shared.hide("filters", false)
         return new.id
     }
     func change(filter id: UUID, name: String? = nil, criteria: SmartFilterCriteria? = nil) {
@@ -552,6 +558,72 @@ final class Library {
         undo.removeAllActions()
         save(); onChange?(.document)
         await scan(source.id, sure: true); await settle(quiet: true)
+    }
+
+    // MARK: Cleaning up duplicates
+
+    /// Files are being put away or brought back. Until that is done nobody looks into the folders.
+    @ObservationIgnored private var isPaused = false
+    @ObservationIgnored private var missed: Set<UUID> = []
+    /// What was put away lies here with its log, until it is brought back or deleted for good.
+    nonisolated static let putAway = Place.data.appendingPathComponent("Put Away", isDirectory: true)
+
+    private func pause() async {
+        await switchTask?.value
+        isPaused = true
+        for id in scanning.keys { generation[id, default: 0] += 1; missed.insert(id) }
+        scanning = [:]
+    }
+    /// Reads the folders again and goes on.
+    private func goOn(_ log: FontMerge.Log, texts: [String: FontTexts] = [:], added: [String: Date] = [:]) async {
+        let own = log.sources
+        for s in document.sources where own.contains(s.id) { await scan(s.id, sure: true, isOwn: true) }
+        if !texts.isEmpty || !added.isEmpty {
+            needsFaceSave = true
+            let faces = fonts.faces
+            await publishAll(await Task.detached(priority: .userInitiated) { faces.map { f in let t = texts[f.id], d = added[f.id]; return t == nil && d == nil ? f : f.with(texts: t, added: d) } }.value)
+        }
+        isPaused = false
+        let rest = missed.subtracting(own); missed = []
+        // An older step would bring back files that aren't there.
+        undo.removeAllActions()
+        save(); onChange?(.document); await settle(quiet: true)
+        for id in rest { await scan(id) }
+    }
+
+    /// Folders with the same fonts. What can't be reached right now is left out.
+    func pairings() async -> [FontMerge.Pairing] {
+        let used = document.collections.reduce(into: document.favorites) { $0.formUnion($1.faceIDs) }, away = away
+        return await FontMerge.find(in: away.isEmpty ? fonts.faces : fonts.faces.filter { !away.contains($0.sourceID) }, sources: document.sources, active: active, used: used, managed: Set([googleSource?.id].compactMap { $0 }))
+    }
+    /// Puts the copies away that aren't wanted. Whatever was chosen for them goes on for the one that stays.
+    func merge(_ list: [FontMerge.Pairing], progress: @escaping @Sendable (Double) -> Void) async throws -> FontMerge.Result {
+        await pause()
+        do { try await store.keepCopy("merge", of: document) } catch { isPaused = false; throw error }
+        var result = await FontMerge.run(list, store: Self.putAway, progress: progress)
+        guard !result.log.isEmpty else { await goOn(result.log); return result }
+        document.merge(&result.log)
+        let log = result.log
+        do { try await Task.detached(priority: .userInitiated) { try FontMerge.save(log, in: Self.putAway) }.value } catch { result.failed.append(error.localizedDescription) }
+        await write()
+        await goOn(log, texts: result.texts, added: result.added)
+        undo.beginUndoGrouping()
+        undo.registerUndo(withTarget: self) { lib in MainActor.assumeIsolated { _ = Task { await lib.bringBack(log) } } }
+        undo.setActionName(String(localized: "Clean Up Duplicates")); undo.endUndoGrouping()
+        return result
+    }
+    /// The copies were deleted, so the last step can't be taken back any more.
+    func forget(_ log: FontMerge.Log) { undo.removeAllActions() }
+    /// Puts everything back where it was, also what was chosen for each copy. Returns the names of files that can't go back.
+    @discardableResult func bringBack(_ log: FontMerge.Log) async -> [String] {
+        guard !isPaused else { return [] }
+        await pause()
+        let failed = await FontMerge.restore(log, in: Self.putAway)
+        if failed.isEmpty { document.unmerge(log) }
+        await goOn(log)
+        notice = failed.isEmpty ? Notice(text: String(localized: "\(log.fonts) files are back")) : Notice(text: String(localized: "\(failed.count) files couldn’t go back: \(failed.prefix(3).formatted(.list(type: .and)))"), isProblem: true)
+        Merge.logsChanged()
+        return failed
     }
 
     // MARK: Numbers for the sidebar

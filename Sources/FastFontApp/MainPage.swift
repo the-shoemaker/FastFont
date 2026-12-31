@@ -31,6 +31,7 @@ struct MainPage: View {
         .onChange(of: sidebar.isOpen) { MainWindow.shared.fit(width, isOpen: sidebar.isOpen) }
         .modifier(TakesFiles(shows: true))
         .sheet(isPresented: Binding { MoveIn.now.sheet != nil } set: { if !$0 { MoveIn.now.sheet?.close() } }) { if let m = MoveIn.now.sheet { MoveInSheet(move: m) } }
+        .sheet(isPresented: Binding { Merge.now.sheet != nil } set: { if !$0 { Merge.now.sheet?.close() } }) { if let m = Merge.now.sheet { MergeSheet(merge: m) } }
     }
 
     /// Before the first folder there is nothing to filter.
@@ -187,6 +188,7 @@ private struct Notes: View {
             if browser.isGoogle, !google.updates.isEmpty {
                 line("arrow.down.circle", Text("\(google.updates.count) of your families have a newer version")) { Button("Update All") { google.update(google.updates) }.disabled(!google.busy.isEmpty) }
             }
+            if showsCopies { line("square.on.square", Text("\(library.fonts.duplicateCount) styles are in more than one file")) { Button("Clean Up…") { Merge.start() } } }
             if showsUnused { line("trash", Text("\(google.unused.count) unused downloads, \(google.size(google.unused))")) { Button("Remove") { google.remove(google.unused) } } }
             if browser.isGoogle, let problem = google.problem, !google.families.isEmpty { line("wifi.slash", Text("The catalog couldn’t be refreshed. \(problem)")) { Button("Try Again") { Task { await google.refresh(); browser.refresh() } } } }
             if case .source(let id) = browser.place, library.away.contains(id) { line("externaldrive.badge.questionmark", Text("This folder can’t be reached right now. Active fonts stay on.")) { Button("Try Again") { Task { await library.scan(id) } } } }
@@ -194,8 +196,9 @@ private struct Notes: View {
         .padding(.bottom, isEmpty ? 0 : 10)
     }
     private var showsUnused: Bool { browser.isGoogle && browser.google.downloaded && !google.unused.isEmpty }
+    private var showsCopies: Bool { browser.place == .duplicates && library.fonts.duplicateCount > 0 }
     private var isEmpty: Bool {
-        if showsUnused { return false }
+        if showsUnused || showsCopies { return false }
         if browser.editing != nil || browser.filterCount > 0 && !browser.isGoogle { return false }
         if browser.googleHits > 0, !browser.isGoogle, !browser.items.isEmpty { return false }
         if browser.isGoogle, !google.updates.isEmpty || google.problem != nil && !google.families.isEmpty { return false }

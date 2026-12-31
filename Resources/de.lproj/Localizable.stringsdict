@@ -770,5 +770,229 @@
 			<string>%lld Schriften sind nicht mehr im Ordner</string>
 		</dict>
 	</dict>
+	<key>%lld files are back</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei ist wieder da</string>
+			<key>other</key>
+			<string>%lld Dateien sind wieder da</string>
+		</dict>
+	</dict>
+	<key>%lld files couldn’t go back: %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Datei konnte nicht zurück: %2$@</string>
+			<key>other</key>
+			<string>%1$lld Dateien konnten nicht zurück: %2$@</string>
+		</dict>
+	</dict>
+	<key>%lld styles are in more than one file</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schnitt liegt in mehr als einer Datei</string>
+			<key>other</key>
+			<string>%lld Schnitte liegen in mehr als einer Datei</string>
+		</dict>
+	</dict>
+	<key>Put away %lld files?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei weglegen?</string>
+			<key>other</key>
+			<string>%lld Dateien weglegen?</string>
+		</dict>
+	</dict>
+	<key>Delete %lld files for good?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei endgültig löschen?</string>
+			<key>other</key>
+			<string>%lld Dateien endgültig löschen?</string>
+		</dict>
+	</dict>
+	<key>%lld files are put away</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei wird weggelegt</string>
+			<key>other</key>
+			<string>%lld Dateien werden weggelegt</string>
+		</dict>
+	</dict>
+	<key>and %lld more families</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>und %lld weitere Familie</string>
+			<key>other</key>
+			<string>und %lld weitere Familien</string>
+		</dict>
+	</dict>
+	<key>and %lld more fonts</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>und %lld weitere Schrift</string>
+			<key>other</key>
+			<string>und %lld weitere Schriften</string>
+		</dict>
+	</dict>
+	<key>%lld files put away</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Datei weggelegt</string>
+			<key>other</key>
+			<string>%lld Dateien weggelegt</string>
+		</dict>
+	</dict>
+	<key>%lld better files took the place of another one</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld bessere Datei hat eine andere ersetzt</string>
+			<key>other</key>
+			<string>%lld bessere Dateien haben andere ersetzt</string>
+		</dict>
+	</dict>
+	<key>%lld licenses and notes copied to the fonts that stay</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Lizenz oder Notiz zu den Schriften kopiert, die bleiben</string>
+			<key>other</key>
+			<string>%lld Lizenzen und Notizen zu den Schriften kopiert, die bleiben</string>
+		</dict>
+	</dict>
+	<key>%lld styles got details that only another copy had</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schnitt hat Angaben bekommen, die nur eine andere Kopie hatte</string>
+			<key>other</key>
+			<string>%lld Schnitte haben Angaben bekommen, die nur eine andere Kopie hatte</string>
+		</dict>
+	</dict>
+	<key>%lld empty folders removed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld leerer Ordner entfernt</string>
+			<key>other</key>
+			<string>%lld leere Ordner entfernt</string>
+		</dict>
+	</dict>
+	<key>%lld fonts stayed as they were</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schrift blieb, wie sie war</string>
+			<key>other</key>
+			<string>%lld Schriften blieben, wie sie waren</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

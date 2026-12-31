@@ -56,7 +56,7 @@ enum DevTools {
             if let to = env["FASTFONT_SHOTS"], env["FASTFONT_FONTBASE"] == nil { if let fonts = env["FASTFONT_DEMO"] { await readme(to, fonts) } else { await pictures(to) } }
             if env["FASTFONT_FLOW"] == nil, env["FASTFONT_FONTBASE"] != nil { await moving(env["FASTFONT_SHOTS"]) }
             if env["FASTFONT_CLICKS"] != nil { await clicks() }
-            if env["FASTFONT_FLOW"] == "add" { await adding() } else if env["FASTFONT_FLOW"] != nil { await flow(); await filters(); await finding(); await clicks() }
+            if env["FASTFONT_FLOW"] == "find" { await finding() } else if env["FASTFONT_FLOW"] == "merge" { await merging(); await tidying() } else if env["FASTFONT_FLOW"] == "add" { await adding() } else if env["FASTFONT_FLOW"] != nil { await flow(); await filters(); await finding(); await clicks(); await merging(); await tidying() }
             if env["FASTFONT_UPDATE"] != nil { await update(); return }
             if env["FASTFONT_SPEED"] != nil { await speed() }
             print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); exit(failed == 0 ? 0 : 1)
@@ -368,7 +368,14 @@ enum DevTools {
                     save(main?.attachedSheet, to, l + name); save(main, to, l + name + "-behind"); AddFonts.now.sheet?.cancel(); await wait(0.6)
                 }
             }
-            for page in ["general", "google", "folders", "storage", "storage/google", "storage/" + (Library.shared.document.sources.first { !Library.shared.isGoogle($0) }?.id.uuidString ?? ""), "about", "about/privacy", "about/credits", "about/releases"] { AppSettings.show(page); if page.hasPrefix("storage") { _ = await until { Storage.shared.isMeasured } }; await at(l + "settings-" + (page.count > 30 ? "storage-folder" : page.replacingOccurrences(of: "/", with: "-")), AppSettings.window.window, 0.8) {} }
+            if only == nil || only!.contains(where: { $0.hasPrefix(l + "merge") }), let s = await twins() {
+                await at(l + "merge-notes") { b.go(.duplicates) }
+                func sheet(_ name: String, _ pause: Double = 1) async { await wait(pause); save(main?.attachedSheet, to, l + name) }
+                Merge.start(); await Merge.now.sheet?.settled(); await sheet("merge")
+                if let m = Merge.now.sheet { m.go(); await m.settled(); await sheet("merge-done"); m.close(); _ = await until { !Merge.now.logs.isEmpty }; await wait(0.5); AppSettings.show("storage"); _ = await until { Storage.shared.isMeasured }; await at(l + "merge-storage", AppSettings.window.window, 1) {}; if let log = Merge.now.logs.first { await Library.shared.bringBack(log) } }
+                Library.shared.removeSource(s.id); Library.shared.notice = nil; await b.settled()
+            }
+            for page in ["general", "look", "sidebar", "fonts", "google", "folders", "storage", "storage/google", "storage/" + (Library.shared.document.sources.first { !Library.shared.isGoogle($0) }?.id.uuidString ?? ""), "about", "about/privacy", "about/credits", "about/releases"] { AppSettings.show(page); if page.hasPrefix("storage") { _ = await until { Storage.shared.isMeasured } }; await at(l + "settings-" + (page.count > 30 ? "storage-folder" : page.replacingOccurrences(of: "/", with: "-")), AppSettings.window.window, 0.8) {} }
             print("storage measured in \(Int(Storage.shared.took * 1000)) ms, \(memory()) MB")
             AppSettings.window.window?.close()
             b.selection = Set(b.items.prefix(1).map(\.id)); QuickLook.show(nil); QuickLook.panel?.level = main!.level; QuickLook.panel?.hidesOnDeactivate = false; QuickLook.panel?.orderFrontRegardless()
@@ -415,6 +422,73 @@ enum DevTools {
             }
             Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 200, height: 30), .trailing, true, AnyView(PlaceCard(place: .collection(cafe), title: "Café Morgenrot", symbol: "square.stack"))); await at(l + "card", Tips.shared.window); Tips.shared.hide()
         }
+    }
+
+    // MARK: Duplicates and the sidebar
+
+    /// A folder of its own with the same fonts in three places, one of them with a licence.
+    private static func twins() async -> FontSource? {
+        let fm = FileManager.default, root = Place.test!.appendingPathComponent("Font Folder"), from = "/System/Library/Fonts/Supplemental/"
+        try? fm.removeItem(at: root)
+        func put(_ names: [String], _ to: String) { let folder = root.appendingPathComponent(to); try? fm.createDirectory(at: folder, withIntermediateDirectories: true); for n in names { try? (((try? Data(contentsOf: URL(fileURLWithPath: from + n + ".ttf"))) ?? Data()) + Data("own".utf8)).write(to: folder.appendingPathComponent(n + ".ttf")) } }
+        // A little different from the ones macOS has, which are in the library as well.
+        put(["Georgia", "Georgia Bold", "Georgia Italic", "Verdana", "Verdana Bold", "Trebuchet MS", "Courier New"], "Clients"); put(["Georgia", "Georgia Bold", "Georgia Italic", "Verdana", "Verdana Bold"], "Archive 2019/Text")
+        put(["Trebuchet MS", "Impact"], "Posters"); put(["Impact"], "Archive 2019/Loud")
+        if let d = try? Data(contentsOf: URL(fileURLWithPath: from + "Courier New.ttf")) { try? (d + Data("newer".utf8)).write(to: root.appendingPathComponent("Archive 2019/Text/Courier New.ttf")) }
+        try? Data("License".utf8).write(to: root.appendingPathComponent("Archive 2019/Text/License.txt"))
+        let lib = Library.shared; lib.addFolders([root])
+        guard let s = lib.document.sources.first(where: { $0.rootURL.lastPathComponent == "Font Folder" }) else { return nil }
+        _ = await until(30) { lib.fonts.bySource[s.id] != nil && lib.scanning.isEmpty }
+        return s
+    }
+    private static func merging() async {
+        let lib = Library.shared, b = Browser.shared, fm = FileManager.default
+        guard let s = await twins() else { return check("a folder with duplicates", false) }
+        func files() -> Set<String> { Set((fm.enumerator(atPath: s.rootURL.path)?.allObjects as? [String] ?? []).filter { !$0.hasSuffix(".DS_Store") }) }
+        func face(_ path: String) -> FontFace? { lib.fonts.byID["\(s.id.uuidString):\(path)#0"] }
+        let start = files(), old = "Archive 2019/Text/Georgia.ttf"
+        guard let copy = face(old) else { return check("the old copy", false) }
+        lib.setOn(true, [copy]); lib.toggleFavorite([copy]); await lib.switched()
+        b.go(.duplicates); await b.settled(); check("duplicates are listed", b.items.count >= 5)
+        Merge.start(); await Merge.now.sheet?.settled()
+        guard let m = Merge.now.sheet, m.step == .ready else { return check("the window for duplicates", false) }
+        let mine = m.list.filter { p in p.places.contains { $0.source == s.id } }
+        check("every pair of folders once", mine.filter(\.isSame).count == 3 && mine.contains { !$0.isSame && !$0.isOn })
+        check("the archive isn't what stays", mine.filter(\.isSame).allSatisfy { p in !p.places.contains { $0.name.contains("Archive") } || p.keep.allSatisfy { !p.places[$0].name.contains("Archive") } })
+        if let i = m.list.firstIndex(where: { $0.places.count == 2 && $0.isSame && $0.places.allSatisfy { $0.source == s.id } }), let on = m.list[i].keep.first {
+            m.keep(i, on, false); check("unticking the last folder means the other one", m.list[i].keep == [1 - on]); m.keep(i, on, true); check("both ticked: nothing goes", m.sums[i].files == 0 && !m.list[i].isOn); m.keep(i, 1 - on, false); check("and back", m.list[i].keep == [on])
+        } else { check("a pair of folders", false) }
+        Ask.answer = false; m.go(); check("declined: nothing happens", m.step == .ready && files() == start); Ask.answer = true
+        let count = m.goes.files; m.go(); await m.settled()
+        check("the copies are put away", m.step == .done && m.result.failed.isEmpty && m.result.log.fonts == count && face(old) == nil)
+        check("what was on and liked goes on", face("Clients/Georgia.ttf").map { lib.isOn($0) && lib.isFavorite([$0]) } == true)
+        check("the license moved along", files().contains("Clients/Georgia License.txt") && files().contains("Archive 2019/Text/License.txt"))
+        check("FastFont's copy of it is on for macOS", face("Clients/Georgia.ttf").map { fm.fileExists(atPath: ActivationService.managedURL(fileID: $0.fileID, name: "Georgia.ttf", in: Prefs.shared.activationFolder).path) } == true)
+        check("the settings list it", await until { Merge.now.logs.count == 1 && Merge.now.logs[0].fonts == count })
+        m.close(); check("and it can be undone", lib.undo.canUndo); lib.undo.undo()
+        check("everything is back", await until(8) { files() == start && face(old).map { lib.isOn($0) && lib.isFavorite([$0]) } == true && Merge.now.logs.isEmpty })
+        if files() != start { print("      \(files().symmetricDifference(start).sorted())") }
+        check("also what was chosen", face("Clients/Georgia.ttf").map { !lib.isOn($0) && !lib.isFavorite([$0]) } == true)
+        Merge.start(); await Merge.now.sheet?.settled(); Merge.now.sheet?.go(); await Merge.now.sheet?.settled(); Merge.now.sheet?.close(); _ = await until { Merge.now.logs.count == 1 }
+        if let log = Merge.now.logs.first { Merge.forget(log); check("deleted for good", await until { Merge.now.logs.isEmpty && !fm.fileExists(atPath: Library.putAway.appendingPathComponent(log.id.uuidString).path) }) } else { check("a second time", false) }
+        if let f = face("Clients/Georgia.ttf") { lib.setOn(false, [f]); lib.toggleFavorite([f]) }
+        lib.removeSource(s.id); b.go(.all); await b.settled()
+    }
+    private static func tidying() async {
+        let parts = SidebarParts.shared, b = Browser.shared, p = Prefs.shared
+        b.go(.favorites); parts.hide("favorites"); check("an entry leaves the sidebar, and nobody stays on it", !parts.shows("favorites") && b.place == .all)
+        parts.hide("favorites", false); check("and comes back", parts.shows("favorites"))
+        parts.hide("collections"); let c = Library.shared.newCollection("New"); check("a new collection brings its part back", parts.shows("collections")); Library.shared.delete(collection: c)
+        b.go(.recentlyAdded); p.startsWith = "last"; let kept = Place.defaults.string(forKey: "lastPlace"); check("the last page is remembered", kept == "recent")
+        b.go(.all); Place.defaults.set("source:" + (Library.shared.document.sources.first?.id.uuidString ?? ""), forKey: "lastPlace"); b.open(); check("and opened again", b.place == Library.shared.document.sources.first.map { .source($0.id) })
+        b.go(.all); Place.defaults.set("collection:" + UUID().uuidString, forKey: "lastPlace"); b.open(); check("what is gone leads to all fonts", b.place == .all); p.startsWith = "all"
+        await b.settled()
+        if let i = b.items.first(where: { Library.shared.state($0.faces) == .off && $0.faces.allSatisfy { $0.health == .valid } }) {
+            b.doubleClicked(i); check("a double-click shows the details", DetailsWindow.isOpen(i.id)); DetailsWindow.show(i).window.close()
+            p.doubleClick = .activate; b.doubleClicked(i); check("or switches it on", Library.shared.state(i.faces) == .on); b.doubleClicked(i); p.doubleClick = .compare; b.doubleClicked(i); check("or compares it", b.place == .playground && !b.compared.isEmpty); p.doubleClick = .details
+            if let f = b.compared.first { b.showDetails(of: f); check("also in Compare", DetailsWindow.isOpen(i.id)); DetailsWindow.show(i).window.close() }
+            b.compared = []; b.go(.all)
+        } else { check("a font to double-click", false) }
     }
 
     /// The question in the welcome, and then a real update.
@@ -550,6 +624,8 @@ enum DevTools {
         let store = Storage.shared; store.measure(); let folderSize = FolderSize.of(place)?.bytes ?? 0
         check("the storage page knows what a download takes", await until { store.isMeasured && folderSize > 0 && store.size(ofDownloads: [family.folderName]) == folderSize && store.size(ofDownloads: google.unused) >= folderSize })
         check("and the user's folders", lib.document.sources.filter { !lib.isGoogle($0) }.allSatisfy { store.folders[$0.id]?.bytes ?? 0 > 0 } && store.allFolders > 0 && store.free > 0)
+        // They come over the net, so on a busy Mac or a slow line they can be a bit later.
+        for _ in 0..<20 where store.previews.files == 0 { await wait(0.5); store.measure() }
         if store.previews.files > 0 { store.clearPreviews(); check("previews can be cleared", await until { store.previews.files == 0 }) } else { check("there are previews to clear", false) }
         google.setOn(true, [family]); let was = lib.faces(of: family); Ask.answer = false; google.remove([family.folderName]); await wait(0.5)
         check("declined: the download stays", FileManager.default.fileExists(atPath: place.path) && lib.state(was) == .on)
@@ -618,7 +694,7 @@ enum DevTools {
             check("some of them were further down", moved > 2)
             w.contentView = nil; w.close()
         }
-        AppSettings.show("general"); await wait(0.5); check("the settings window", AppSettings.nav.sees("look"))
+        AppSettings.show("general"); await wait(0.5); check("the settings window", AppSettings.nav.sees("login"))
         AppSettings.window.window?.close()
         await lib.finish()
         let again = try? await LibraryStore(folder: Place.data).load(); let kept = again?.document; check("everything is saved", kept?.claims == lib.document.claims && kept?.collections == lib.document.collections && kept?.favorites == lib.document.favorites && kept?.sources.map(\.id) == lib.document.sources.map(\.id) && again?.faces.count == lib.fonts.faces.count)

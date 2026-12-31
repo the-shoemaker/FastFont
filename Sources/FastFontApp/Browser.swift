@@ -58,6 +58,27 @@ final class Browser {
     var selected: [BrowserItem] { items.filter { selection.contains($0.id) } }
     var selectedFaces: [FontFace] { selected.flatMap(\.faces) }
 
+    /// Places that can be named in the settings. Folders and collections aren't among them, because they come and go.
+    static let named: [(String, LibraryLocation)] = [("all", .all), ("active", .active), ("favorites", .favorites), ("recent", .recentlyAdded), ("duplicates", .duplicates), ("issues", .issues), ("google", googlePlace), ("finder", .finder), ("compare", .playground)]
+    static func name(_ place: LibraryLocation) -> String {
+        switch place { case .source(let id): "source:\(id)"; case .folder(let id, let path): "folder:\(id):\(path)"; case .collection(let id): "collection:\(id)"; case .smartFilter(let id): "filter:\(id)"; default: named.first { $0.1 == place }?.0 ?? "all" }
+    }
+    /// The page that was open last.
+    private static var kept: String? { get { Place.defaults.string(forKey: "lastPlace") } set { Place.defaults.set(newValue, forKey: "lastPlace") } }
+    /// Where FastFont begins. What isn't there any more leads to all fonts.
+    func open() {
+        guard place == .all else { return } // Somebody was quicker.
+        let wanted = Prefs.shared.startsWith == "last" ? Self.kept ?? "all" : Prefs.shared.startsWith, parts = wanted.split(separator: ":", maxSplits: 2).map(String.init), id = parts.count > 1 ? UUID(uuidString: parts[1]) : nil, d = Library.shared.document
+        if let p = Self.named.first(where: { $0.0 == wanted })?.1 { go(p); return }
+        switch (parts[0], id) {
+        case ("source", let id?) where d.sources.contains { $0.id == id }: go(.source(id))
+        case ("folder", let id?) where parts.count > 2 && !Library.shared.fonts.fonts(in: id, folder: parts[2]).isEmpty: go(.folder(id, parts[2]))
+        case ("collection", let id?) where d.collections.contains { $0.id == id }: go(.collection(id))
+        case ("filter", let id?) where d.smartFilters.contains { $0.id == id }: go(.smartFilter(id))
+        default: go(.all)
+        }
+    }
+
     func start() {
         Library.shared.onChange = { [weak self] change in
             guard let self else { return }
@@ -70,7 +91,7 @@ final class Browser {
     }
 
     func go(_ new: LibraryLocation) {
-        if new != place { selection = []; editing = nil; search = ""; if !new.keepsFilters { criteria = SmartFilterCriteria() }; place = new }
+        if new != place { Self.kept = Self.name(new); selection = []; editing = nil; search = ""; if !new.keepsFilters { criteria = SmartFilterCriteria() }; place = new }
         if isGoogle { Task { await GoogleFonts.shared.open(); refresh(keepsPlace: false) } }
         refresh(keepsPlace: false)
     }
@@ -129,6 +150,21 @@ final class Browser {
     }
 
     // MARK: What the user does with the chosen fonts
+
+    /// A double-click does what the settings say, and everywhere the same.
+    func doubleClicked(_ item: BrowserItem) {
+        switch Prefs.shared.doubleClick {
+        case .details: DetailsWindow.show(item)
+        case .activate: toggle([item])
+        case .compare: compare([item])
+        }
+    }
+    /// The entry for one style, with its whole family. Also for a family from Google that is only being tried.
+    func item(of face: FontFace) -> BrowserItem? {
+        if let f = Trials.shared.family(of: face) { return .google(f) }
+        return Library.shared.fonts.byFamily[face.familyKey].map { .fonts(FontEntry($0, active: Library.shared.active)) }
+    }
+    func showDetails(of face: FontFace) { if let i = item(of: face) { DetailsWindow.show(i, tab: .text, style: face.styleKey) } }
 
     func toggle(_ items: [BrowserItem]) {
         let families = items.compactMap { if case .google(let f) = $0 { f } else { nil } }

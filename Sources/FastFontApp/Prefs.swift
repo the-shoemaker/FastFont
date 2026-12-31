@@ -34,6 +34,7 @@ final class Prefs {
     static let shared = Prefs()
     enum Look: String, CaseIterable { case system, light, dark }
     enum Mode: String { case grid, list }
+    enum DoubleClick: String { case details, activate, compare }
 
     @ObservationIgnored private let d = Place.defaults
     var look: Look { didSet { d.set(look.rawValue, forKey: "appearance"); applyLook() } }
@@ -53,7 +54,11 @@ final class Prefs {
     /// Added fonts get clean names, and of several versions this one is taken.
     var tidyFonts: Bool { didSet { d.set(!tidyFonts, forKey: "addsFontsAsTheyAre") } }
     var fontVersion: FontImport.Version { didSet { d.set(fontVersion.rawValue, forKey: "addsFontVersion") } }
-
+    var doubleClick: DoubleClick { didSet { d.set(doubleClick.rawValue, forKey: "doubleClick") } }
+    /// The page at the start: a name from `Browser.named`, or "last".
+    var startsWith: String { didSet { d.set(startsWith, forKey: "startsWith") } }
+    /// Closing the window closes FastFont.
+    var quitsWithWindow: Bool { didSet { d.set(!quitsWithWindow, forKey: "staysOpenWithoutWindow") } }
 
     static let sizes = 16.0...96.0
     private init() {
@@ -73,6 +78,9 @@ final class Prefs {
         inspectorWidth = d.object(forKey: "inspectorWidth") as? Double ?? 310
         tidyFonts = !d.bool(forKey: "addsFontsAsTheyAre")
         fontVersion = FontImport.Version(rawValue: d.string(forKey: "addsFontVersion") ?? "") ?? .variable
+        doubleClick = DoubleClick(rawValue: d.string(forKey: "doubleClick") ?? "") ?? .details
+        startsWith = d.string(forKey: "startsWith") ?? "all"
+        quitsWithWindow = !d.bool(forKey: "staysOpenWithoutWindow")
     }
     var texts: [SampleText] { SampleText.builtIn + ownTexts.keys.sorted().map { SampleText(name: $0, text: ownTexts[$0]!) } }
     func applyLook() { NSApp.appearance = look == .system ? nil : NSAppearance(named: look == .dark ? .darkAqua : .aqua) }

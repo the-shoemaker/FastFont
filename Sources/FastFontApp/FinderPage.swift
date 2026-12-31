@@ -318,17 +318,17 @@ struct FinderRow: View {
         }
         .padding(.horizontal, 14).padding(.vertical, isBig ? 14 : 11).partCard().background(Color.primary.opacity(isOver ? 0.03 : 0), in: .rect(cornerRadius: PartStyle.radius, style: .continuous))
         .contentShape(.rect)
+        .onTapGesture(count: 2) { if let item { if Prefs.shared.doubleClick == .details { show(item) } else { Browser.shared.doubleClicked(item) } } }
         .onHover { isOver = $0; finder.lay($0 ? match.font : nil) }
         .contextMenu { if let item { FinderMenu(item: item) } }
         .accessibilityElement(children: .contain).accessibilityLabel(Self.name(match.font))
     }
     private var item: BrowserItem? { finder.item(match.font) }
+    private func show(_ item: BrowserItem) { if case .own(let f) = match.font { DetailsWindow.show(item, tab: .text, style: f.styleKey) } else { DetailsWindow.show(item) } }
     @ViewBuilder private var actions: some View {
         if let item {
             HStack(spacing: 2) {
-                icon("info.circle", "Show Details") {
-                    if case .own(let f) = match.font { DetailsWindow.show(item, tab: .text, style: f.styleKey) } else { DetailsWindow.show(item) }
-                }
+                icon("info.circle", "Show Details") { show(item) }
                 icon("rectangle.split.1x2", "Compare") { if case .own(let f) = match.font { Browser.shared.compare([f]) } else { Browser.shared.compare([item]) } }
                 Group {
                     if FontListCoordinator.isBusy(item) { ProgressView().controlSize(.small) }

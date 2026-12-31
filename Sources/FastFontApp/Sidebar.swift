@@ -9,9 +9,26 @@ final class SidebarParts {
     @ObservationIgnored private let d = Place.defaults
     private(set) var closed: Set<String> { didSet { d.set(Array(closed), forKey: "sidebarClosedParts") } }
     private(set) var open: Set<String> { didSet { d.set(Array(open), forKey: "sidebarOpenFolders") } }
-    private init() { closed = Set(d.stringArray(forKey: "sidebarClosedParts") ?? []); open = Set(d.stringArray(forKey: "sidebarOpenFolders") ?? []) }
+    /// Entries and parts that were taken out of the sidebar. All fonts always stay.
+    private(set) var hidden: Set<String> { didSet { d.set(Array(hidden).sorted(), forKey: "sidebarHidden") } }
+    private init() { hidden = Set(d.stringArray(forKey: "sidebarHidden") ?? []); closed = Set(d.stringArray(forKey: "sidebarClosedParts") ?? []); open = Set(d.stringArray(forKey: "sidebarOpenFolders") ?? []) }
     func isOpen(_ part: String) -> Bool { !closed.contains(part) }
     func toggle(_ part: String) { if closed.remove(part) == nil { closed.insert(part) } }
+
+    static let parts = ["collections", "filters", "folders"]
+    func shows(_ entry: String) -> Bool { !hidden.contains(entry) }
+    func hide(_ entry: String, _ away: Bool = true) {
+        guard hidden.contains(entry) != away else { return }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .smooth(duration: 0.22)) { if away { hidden.insert(entry) } else { hidden.remove(entry) } }
+        // Nobody should stand on something that is gone.
+        if away, Browser.name(Browser.shared.place) == entry { Browser.shared.go(.all) }
+    }
+    static func title(_ entry: String) -> LocalizedStringResource {
+        switch entry {
+        case "active": "Active"; case "favorites": "Favorites"; case "recent": "Recently Added"; case "duplicates": "Duplicates"; case "issues": "Problems"; case "google": .ready("Google Fonts"); case "finder": "Find a Font"; case "compare": "Compare"
+        case "collections": "Collections"; case "filters": "Smart Filters"; case "folders": "Folders"; default: "All Fonts"
+        }
+    }
 
     static func key(_ source: UUID, _ path: String) -> String { source.uuidString + ":" + path }
     /// With `deep`, everything inside opens or closes as well.
@@ -41,9 +58,12 @@ struct Sidebar: View {
         // Only there when there is something to see.
         if places[.duplicates]?.all ?? 0 > 0 || browser.place == .duplicates { rows.append(Row(place: .duplicates, title: String(localized: "Duplicates"), symbol: "square.on.square")) }
         if places[.issues]?.all ?? 0 > 0 || browser.place == .issues { rows.append(Row(place: .issues, title: String(localized: "Problems"), symbol: "exclamationmark.triangle")) }
-        return rows
+        return rows.filter(shows)
     }
-    private let more = [Row(place: Browser.googlePlace, title: "Google Fonts", symbol: "globe"), Row(place: .finder, title: String(localized: "Find a Font"), symbol: "text.viewfinder"), Row(place: .playground, title: String(localized: "Compare"), symbol: "rectangle.split.1x2")]
+    /// What was taken out still shows while it is open, for example from the menu.
+    private func shows(_ row: Row) -> Bool { parts.shows(Browser.name(row.place)) || browser.place == row.place }
+    private var more: [Row] { Self.more.filter(shows) }
+    private static let more = [Row(place: Browser.googlePlace, title: "Google Fonts", symbol: "globe"), Row(place: .finder, title: String(localized: "Find a Font"), symbol: "text.viewfinder"), Row(place: .playground, title: String(localized: "Compare"), symbol: "rectangle.split.1x2")]
     private var folders: [Row] {
         var rows: [Row] = []
         for s in library.document.sources where !library.isGoogle(s) {
@@ -63,9 +83,9 @@ struct Sidebar: View {
     }
     private var all: [Row] {
         var rows = start + more
-        if parts.isOpen("collections") { rows += collections }
-        if parts.isOpen("filters") { rows += filters }
-        if parts.isOpen("folders") { rows += folders }
+        if parts.shows("collections"), parts.isOpen("collections") { rows += collections }
+        if parts.shows("filters"), parts.isOpen("filters") { rows += filters }
+        if parts.shows("folders"), parts.isOpen("folders") { rows += folders }
         return rows
     }
     private var collections: [Row] { library.document.collections.map { Row(place: .collection($0.id), title: $0.name, symbol: "square.stack") } }
@@ -77,16 +97,20 @@ struct Sidebar: View {
                 PartFadingScroll(behind: (22, 20)) {
                     LazyVStack(alignment: .leading, spacing: 1) {
                         ForEach(start) { SidebarRow(row: $0) }
-                        Color.clear.frame(height: 14)
+                        if !more.isEmpty { Color.clear.frame(height: 14) }
                         ForEach(more) { SidebarRow(row: $0) }
-                        header("Collections", "collections", "New Collection…") { NameSheet.newCollection() }
-                        if parts.isOpen("collections") { ForEach(collections) { SidebarRow(row: $0) } }
-                        if !filters.isEmpty {
+                        if parts.shows("collections") {
+                            header("Collections", "collections", "New Collection…") { NameSheet.newCollection() }
+                            if parts.isOpen("collections") { ForEach(collections) { SidebarRow(row: $0) } }
+                        }
+                        if !filters.isEmpty, parts.shows("filters") {
                             header("Smart Filters", "filters", nil) {}
                             if parts.isOpen("filters") { ForEach(filters) { SidebarRow(row: $0) } }
                         }
-                        header("Folders", "folders", "Add Folder…") { AppMenu.addFolder() }
-                        if parts.isOpen("folders") { ForEach(folders) { SidebarRow(row: $0) } }
+                        if parts.shows("folders") {
+                            header("Folders", "folders", "Add Folder…") { AppMenu.addFolder() }
+                            if parts.isOpen("folders") { ForEach(folders) { SidebarRow(row: $0) } }
+                        }
                     }
                     .padding(.horizontal, 10).padding(.bottom, 4)
                 }
@@ -147,7 +171,17 @@ private struct SidebarHeader: View {
         }
         .buttonStyle(.plain)
         .padding(.leading, 10).padding(.trailing, 3).padding(.top, 14).frame(height: 38)
-        .onHover { isOver = $0 }
+        .contentShape(.rect).onHover { isOver = $0 }
+        .contextMenu { HideMenu(entry: part) }
+    }
+}
+
+/// Takes an entry out of the sidebar. It comes back in the settings.
+private struct HideMenu: View {
+    let entry: String
+    var body: some View {
+        if entry != "all" { Button("Remove from Sidebar", systemImage: "eye.slash") { SidebarParts.shared.hide(entry) } }
+        Button("Choose What the Sidebar Shows…", systemImage: "sidebar.left") { AppSettings.show("sidebar") }
     }
 }
 
@@ -186,7 +220,13 @@ private struct SidebarRow: View {
         .contentShape(.rect)
         .onTapGesture { browser.go(row.place) }
         .onHover { isOver = $0 }
-        .contextMenu { PlaceMenu(place: row.place) }
+        .contextMenu {
+            PlaceMenu(place: row.place)
+            if !row.isGroup {
+                if ![.all, .active, .favorites, .recentlyAdded, .issues].contains(row.place) { Divider() }
+                HideMenu(entry: Browser.name(row.place))
+            }
+        }
         .modifier(TakesFonts(place: row.place, spot: row.isAway ? nil : row.source.map { .init(source: $0, path: row.path) }, isTarget: $isTarget))
         // Held over a folder for a moment, it opens.
         .task(id: isTarget) {
@@ -336,6 +376,7 @@ struct PlaceMenu: View {
             Button("Part of the Screen", systemImage: "rectangle.dashed") { PictureSource.screen() }
             Button("Camera", systemImage: "camera") { AppMenu.shared.cameraPicture(nil) }
             Button("Paste", systemImage: "doc.on.clipboard") { PictureSource.paste() }.disabled(!PictureSource.canPaste)
+        case .duplicates: Button("Clean Up Duplicates…", systemImage: "square.on.square") { Merge.start() }.disabled(library.fonts.duplicateCount == 0)
         case .playground: Button("Remove All", systemImage: "xmark") { Browser.shared.compared = [] }.disabled(Browser.shared.compared.isEmpty)
         default: EmptyView()
         }

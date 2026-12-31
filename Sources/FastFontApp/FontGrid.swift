@@ -46,7 +46,7 @@ class FontListCoordinator: NSObject {
             if e.faces.count == 1, !Prefs.shared.byFamily || e.family.styles.count == 1 { parts.append(e.faces[0].style) } else { parts.append(String(localized: "\(e.faces.count) styles")) }
             if e.faces.allSatisfy({ $0.health == .broken }) { return (String(localized: "Damaged file"), false, true) }
             if e.faces.contains(where: { $0.health == .missing }) { return (String(localized: "File is gone, still active"), true, true) }
-            if Browser.shared.place == .duplicates { let n = e.faces.map { library.fonts.occurrences(of: $0).count }.max() ?? 1; if n > 1 { parts.append(String(localized: "\(n) copies")) } }
+            if Browser.shared.place == .duplicates { let n = e.faces.map { library.fonts.copies[$0.styleKey] ?? 1 }.max() ?? 1; if n > 1 { parts.append(String(localized: "\(n) copies")) } }
             if e.family.isVariable, e.faces.contains(where: \.isVariable) { parts.append(String(localized: "Variable")) }
         case .google(let f):
             if GoogleFonts.shared.busy.contains(f.id) { return (String(localized: "Downloading…"), false, false) }
@@ -168,7 +168,7 @@ final class GridView: NSCollectionView {
     override func keyDown(with event: NSEvent) { if owner?.key(event) != true { super.keyDown(with: event) } }
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
-        if event.clickCount == 2, let path = indexPathForItem(at: convert(event.locationInWindow, from: nil)), let owner, owner.items.indices.contains(path.item) { DetailsWindow.show(owner.items[path.item]) }
+        if event.clickCount == 2, let path = indexPathForItem(at: convert(event.locationInWindow, from: nil)), let owner, owner.items.indices.contains(path.item) { owner.browser.doubleClicked(owner.items[path.item]) }
     }
     override func menu(for event: NSEvent) -> NSMenu? {
         guard let path = indexPathForItem(at: convert(event.locationInWindow, from: nil)), let owner, owner.items.indices.contains(path.item) else { return nil }
@@ -306,7 +306,7 @@ struct FontTable: NSViewRepresentable {
             // Names go up first, numbers down. A click turns that around.
             browser.sort = sort; browser.isReversed = !d.ascending
         }
-        @objc func open(_ sender: NSTableView) { if items.indices.contains(sender.clickedRow) { DetailsWindow.show(items[sender.clickedRow]) } }
+        @objc func open(_ sender: NSTableView) { if items.indices.contains(sender.clickedRow) { browser.doubleClicked(items[sender.clickedRow]) } }
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -447,7 +447,7 @@ private final class ListCell: NSView {
         case "source":
             switch item { case .google(let f): set(GoogleFonts.category(f.category)); case .fonts(let e): set(e.faces[0].folder.isEmpty ? Library.shared.document.sources.first { $0.id == e.faces[0].sourceID }?.name ?? "" : (e.faces[0].folder as NSString).lastPathComponent) }
         case "copies":
-            switch item { case .google(let f): set(f.popularity < 100_000 ? "\(f.popularity)" : ""); case .fonts(let e): let n = e.faces.map { Library.shared.fonts.occurrences(of: $0).count }.max() ?? 1; set(n > 1 ? "\(n)" : "") }
+            switch item { case .google(let f): set(f.popularity < 100_000 ? "\(f.popularity)" : ""); case .fonts(let e): let n = e.faces.map { Library.shared.fonts.copies[$0.styleKey] ?? 1 }.max() ?? 1; set(n > 1 ? "\(n)" : "") }
         default:
             switch item { case .google(let f): set(PartDate.from(f.changed).map(PartDate.day) ?? ""); case .fonts(let e): set(e.faces.compactMap(\.added).max().map(PartDate.day) ?? "") }
         }

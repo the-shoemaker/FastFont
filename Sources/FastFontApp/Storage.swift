@@ -68,7 +68,7 @@ final class Storage {
 private struct Measures: ViewModifier {
     private var library: Library { .shared }
     func body(content: Content) -> some View {
-        content.onAppear { Storage.shared.look() }
+        content.onAppear { Storage.shared.look(); Merge.logsChanged() }
             .onChange(of: library.document.sources.map(\.rootURL)) { Storage.shared.measure(after: 0.3) }
             .onChange(of: library.fonts.faces.count) { Storage.shared.measure(after: 0.3) }
             .onChange(of: library.active) { Storage.shared.measure(after: 0.6) }
@@ -88,7 +88,7 @@ struct StoragePage: View {
         PartPage("Storage") {
             PartCard { StorageBar() }
             if !sources.isEmpty {
-                PartCard("Your Folders", note: "To make room here, delete files in the Finder. FastFont doesn’t do that for you.") {
+                PartCard("Your Folders", note: "FastFont never deletes files in your folders by itself. To make room here, clean up duplicates or delete files in the Finder.") {
                     ForEach(sources) { s in
                         if library.away.contains(s.id) { LabeledContent(s.name) { PartStatus("Can’t be reached", .problem) } }
                         else { PartLink(s.name, value: storage.folders[s.id].map { Storage.text($0.bytes) } ?? "…", page: "storage/" + s.id.uuidString) }
@@ -96,7 +96,18 @@ struct StoragePage: View {
                     if library.fonts.duplicateCount > 0 {
                         LabeledContent {
                             Button("Show") { go(.duplicates) }
+                            Button("Clean Up…") { Merge.start() }
                         } label: { Text("Duplicates"); Text("\(library.fonts.duplicateCount) styles are in more than one file. The extra files take \(storage.shown(storage.copies)).") }.partSpot("duplicates")
+                    }
+                }
+            }
+            if !Merge.now.logs.isEmpty {
+                PartCard("Duplicates Put Away", note: "Copies you didn’t want any more. They still take up room here until you delete them.") {
+                    ForEach(Merge.now.logs) { log in
+                        LabeledContent {
+                            Button("Bring Back") { Merge.bringBack(log) }
+                            Button { Merge.forget(log) } label: { Image(systemName: "trash").frame(width: 28, height: 28).contentShape(.rect) }.buttonStyle(.plain).foregroundStyle(.secondary).tip("Delete for Good").accessibilityLabel("Delete for Good")
+                        } label: { Text(verbatim: PartDate.dayAndTime(log.date)); Text(verbatim: String(localized: "\(log.fonts) files") + " · " + Storage.text(log.bytes)) }.disabled(Merge.now.isBusy)
                     }
                 }
             }

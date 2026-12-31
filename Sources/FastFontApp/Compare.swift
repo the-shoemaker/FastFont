@@ -55,13 +55,16 @@ struct ComparePage: View {
                     Menu(face.style) { ForEach(styles) { s in Toggle(s.style, isOn: Binding { s.styleKey == face.styleKey } set: { _ in swap(face, s) }) } }.menuStyle(.button).controlSize(.small).fixedSize().accessibilityLabel("Style")
                 } else { Text(verbatim: face.style).font(.system(size: 12)).foregroundStyle(.secondary) }
                 Spacer(minLength: 8)
-                OnSwitch(faces: [face], name: face.fullName)
+                Button { browser.showDetails(of: face) } label: { Image(systemName: "info.circle").font(.system(size: 13)).foregroundStyle(.secondary).frame(width: 28, height: 26).contentShape(.rect) }.buttonStyle(Felt()).tip("Show Details").accessibilityLabel("Show Details")
+                OnSwitch(faces: [face], name: face.fullName).padding(.trailing, 4)
                 Button { glide { browser.compared.removeAll { $0 == face } } } label: { Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary).frame(width: 26, height: 26).contentShape(.rect) }.buttonStyle(Felt()).tip("Remove").accessibilityLabel("Remove \(face.fullName)")
             }
             FontText(sample: .face(face), text: prefs.text, size: size, lines: 6, unfolds: !still)
         }
-        .padding(16).partCard()
-        .contextMenu { Button("Move Up") { move(face, -1) }.disabled(browser.compared.first == face); Button("Move Down") { move(face, 1) }.disabled(browser.compared.last == face); Divider(); Button("Show in Finder") { library.reveal([face]) }; Button("Remove") { glide { browser.compared.removeAll { $0 == face } } } }
+        .padding(16).partCard().contentShape(.rect(cornerRadius: PartStyle.radius, style: .continuous))
+        // As in the list of fonts. Comparing it is what already happens here.
+        .onTapGesture(count: 2) { if prefs.doubleClick == .activate { Trials.shared.kept([face]) { library.toggle($0) } } else { browser.showDetails(of: face) } }
+        .contextMenu { Button("Show Details") { browser.showDetails(of: face) }; Button("Add to Favorites") { Trials.shared.kept([face]) { if !library.isFavorite($0) { library.toggleFavorite($0) } } }; Divider(); Button("Move Up") { move(face, -1) }.disabled(browser.compared.first == face); Button("Move Down") { move(face, 1) }.disabled(browser.compared.last == face); Divider(); Button("Show in Finder") { library.reveal([face]) }; Button("Remove") { glide { browser.compared.removeAll { $0 == face } } } }
     }
     private func swap(_ old: FontFace, _ new: FontFace) { if let i = browser.compared.firstIndex(of: old) { if browser.compared.contains(new) { browser.compared.remove(at: i) } else { browser.compared[i] = new } } }
     private func move(_ face: FontFace, _ by: Int) { if let i = browser.compared.firstIndex(of: face), browser.compared.indices.contains(i + by) { glide { browser.compared.swapAt(i, i + by) } } }

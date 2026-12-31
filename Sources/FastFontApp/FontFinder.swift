@@ -29,6 +29,7 @@ final class FontFinder {
     @ObservationIgnored private var laying: Task<Void, Never>?
 
     @ObservationIgnored private var spotter: FontSpotter?
+    @ObservationIgnored private var making: Task<FontSpotter?, Never>?
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var teaching: Task<Void, Never>?
     @ObservationIgnored private var system: [FontFace]?
@@ -37,14 +38,17 @@ final class FontFinder {
     private static let resources = Bundle.main.resourceURL?.appendingPathComponent("Finder", isDirectory: true)
     private func ready() async -> FontSpotter? {
         if let spotter { return spotter }
+        // The first picture and learning the fonts can ask at the same time. Both have to get the same one, or what one of them learns is lost.
+        if let making { return await making.value }
         guard let folder = Self.resources else { return nil }
         let previews = GoogleFonts.shared.previews, cache = Place.cache.appendingPathComponent("Letters-1")
-        spotter = await Task.detached(priority: .userInitiated) { () -> FontSpotter? in
+        let task = Task.detached(priority: .userInitiated) { () -> FontSpotter? in
             guard let model = try? Data(contentsOf: folder.appendingPathComponent("letters.model")) else { return nil }
             let names = try? Data(contentsOf: folder.appendingPathComponent("google.txt")), letters = (try? NSData(contentsOf: folder.appendingPathComponent("google.letters.xz"))).flatMap { try? $0.decompressed(using: .lzma) as Data }
             let offers = try? Data(contentsOf: folder.appendingPathComponent("sold.txt")), theirs = (try? NSData(contentsOf: folder.appendingPathComponent("sold.letters.xz"))).flatMap { try? $0.decompressed(using: .lzma) as Data }
             return FontSpotter(model: model, google: names.flatMap { n in letters.flatMap { FontSpotter.Google(names: n, letters: $0) } }, elsewhere: offers.flatMap { n in theirs.flatMap { FontSpotter.Elsewhere(names: n, letters: $0) } }, previews: previews, cache: cache)
-        }.value
+        }
+        making = task; spotter = await task.value; making = nil
         return spotter
     }
 

@@ -24,10 +24,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         #endif
         let isNew = !Screens.usedBefore
         _ = Updater.shared // before the welcome, which asks about it
-        MainWindow.shared.show()
-        NSApp.activate()
+        // Opened by macOS after logging in: nobody asked for a window yet. It comes with a click in the Dock.
+        if isNew || !isLogin { MainWindow.shared.show(); NSApp.activate() }
         Screens.shared.start(isNewUser: isNew)
         Task { await Library.shared.open(); await GoogleFonts.shared.open(); Self.tidy() }
+    }
+    private var isLogin: Bool {
+        guard let e = NSAppleEventManager.shared().currentAppleEvent, e.eventID == kAEOpenApplication else { return false }
+        return e.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
     }
     /// Pictures of previews from before version 1. They only take up space.
     private static func tidy() {
@@ -36,8 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         Task.detached(priority: .background) { try? FileManager.default.removeItem(at: old) }
     }
     /// Once a day at most, and only if looking for updates is on.
-    func applicationDidBecomeActive(_ notification: Notification) { if MainWindow.shared.window != nil { Screens.shared.check() } }
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationDidBecomeActive(_ notification: Notification) { if MainWindow.shared.window?.isVisible == true { Screens.shared.check() } }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { Prefs.shared.quitsWithWindow }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { MainWindow.shared.show(); return true }
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -117,6 +121,7 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
             picture.image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: nil); picture.submenu = ways; m.addItem(picture)
             m.addItem(.separator())
             own(m, String(localized: "Look for Changes"), #selector(scan(_:)), "r", [.command, .shift], "arrow.clockwise")
+            own(m, String(localized: "Clean Up Duplicates…"), #selector(cleanUp(_:)), "", .command, "square.on.square")
             own(m, String(localized: "Export Library…"), #selector(export(_:)), "e", [.command, .shift], "square.and.arrow.up")
             m.addItem(.separator())
             system(m, String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w")
@@ -178,6 +183,7 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
     @objc func pastePicture(_ s: Any?) { MainWindow.shared.show(); PictureSource.paste() }
     @objc func newCollection(_ s: Any?) { let b = browser; if b.selection.isEmpty { NameSheet.newCollection() } else { b.with(b.selected) { NameSheet.newCollection(with: Set($0.map(\.id))) } } }
     @objc func newFilter(_ s: Any?) { NameSheet.newFilter(browser.wanted) }
+    @objc func cleanUp(_ s: Any?) { Merge.start() }
     @objc func scan(_ s: Any?) { Task { await library.scanAll() } }
     @objc func export(_ s: Any?) { library.export() }
     @objc func find(_ s: Any?) { MainWindow.shared.show(); MainWindow.shared.search() }
@@ -230,6 +236,7 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
         case #selector(showDetails(_:)): return chosen == 1
         case #selector(removeDownload(_:)): return chosen > 0 && GoogleFonts.shared.busy.isEmpty && !downloads.isEmpty
         case #selector(scan(_:)): return !library.document.sources.isEmpty && library.scanning.isEmpty
+        case #selector(cleanUp(_:)): return library.fonts.duplicateCount > 0 && Merge.now.sheet == nil
         case #selector(newFilter(_:)): return !browser.isGoogle && browser.wanted != SmartFilterCriteria()
         case #selector(filters(_:)): return !browser.isGoogle && browser.hasList
         case #selector(toggleInspector(_:)): return browser.hasList

@@ -102,6 +102,12 @@ public final class FontFace: Sendable, Identifiable, Hashable {
                  glyphCount: glyphCount, health: health ?? self.health, tables: tables, scripts: scripts, axes: axes, added: added, size: size, modified: modified, texts: texts, fast: (traits, weight, familyKey, styleKey, search))
     }
 
+    /// Knows more about itself than its file says, because another copy of it did.
+    public func with(texts: FontTexts?, added: Date?) -> FontFace {
+        FontFace(source: sourceID, path: path, relativePath: relativePath, faceIndex: faceIndex, family: family, style: style, fullName: fullName, postScriptName: postScriptName, format: format, isVariable: isVariable,
+                 glyphCount: glyphCount, health: health, tables: tables, scripts: scripts, axes: axes, added: added ?? self.added, size: size, modified: modified, texts: texts.map(Texts.here) ?? self.texts, fast: (traits, weight, familyKey, styleKey, search))
+    }
+
     /// The record older versions and the export use.
     public func record(isActive: Bool, isFavorite: Bool) -> FontRecord {
         let t = details

@@ -23,6 +23,7 @@ try await checkRenderer()
 try checkSizes()
 try await checkImport()
 try await checkOthers()
+try await checkMerge()
 try await checkLicences()
 try await checkFinder()
 if env["FASTFONT_LIVE"] == "1" { try await checkLive() }

@@ -111,7 +111,7 @@ public struct FontQuery: Sendable {
             if !words.isEmpty, !isReversed { entries = entries.filter { words.leads($0.family.id) } + entries.filter { !words.leads($0.family.id) } }
         case .styles: entries = stable(entries) { $0.faces.count }
         case .added: entries = stable(entries) { $0.faces.compactMap { $0.added?.timeIntervalSinceReferenceDate }.max() ?? 0 }
-        case .copies: entries = stable(entries) { library.occurrences(of: $0.faces[0]).count }
+        case .copies: entries = stable(entries) { library.copies[$0.faces[0].styleKey] ?? 1 }
         case .status: entries = stable(entries) { e in e.faces.lazy.filter { active.contains($0.fileID) }.count }
         case .source:
             let names = Dictionary(document.sources.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })

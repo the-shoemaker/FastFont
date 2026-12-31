@@ -24,6 +24,8 @@ In `~/Library/Application Support/FastFont`:
 
 Previews of Google's fonts are kept in `~/Library/Caches/ch.fastfont.FastFont`. Previews of local fonts are only kept in memory, because drawing one again is faster than reading a picture.
 
+Duplicates that were cleaned up lie in `Put Away`, one folder for each time, with a log that says where every file was.
+
 ## Fonts, families, places
 
 - **`FontFace`** is one style in one file and never changes. Whether it is on or a favorite is kept in the library, not in the face. So a click changes a small set instead of copying 22,000 records.
@@ -46,6 +48,12 @@ Files that have the same size and date as last time aren't opened again. A file 
 The window shows the new state at once, and macOS follows. If a file fails, the others go on, and a message names the first one that failed.
 
 A font file with several fonts in it can only be switched on as a whole.
+
+## Cleaning up duplicates
+
+`FontMerge` in the core finds fonts that lie in several places. Files count as the same if every byte is. Otherwise a font with the same PostScript name is another version or format. Folders are paired where their paths part, so two folders with the same thousand fonts are one question.
+
+Nothing is deleted. The copies move into `Put Away`, each under the path it had, so that even a file the log doesn't know (the Mac went off in the middle) finds its way back. Two paths to one file, through a linked folder for example, are never copies. What the library knows about a copy (favorite, collections, switched on) goes over to the one that stays, and so do license files and descriptions that only another copy had. `restore` puts everything back where it was. The system's folder, locked folders and the one for Google downloads always keep theirs.
 
 ## Previews
 

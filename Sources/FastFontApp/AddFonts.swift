@@ -359,7 +359,7 @@ struct AddFontsSheet: View {
             if let note = note(found) { GridRow { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]); Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) } }
         }
     }
-    private static func name(_ v: FontImport.Version) -> LocalizedStringKey { switch v { case .variable: "Variable fonts"; case .otf: "OTF"; case .ttf: "TTF" } }
+    static func name(_ v: FontImport.Version) -> LocalizedStringKey { switch v { case .variable: "Variable fonts"; case .otf: "OTF"; case .ttf: "TTF" } }
 
     private var goalMenu: some View {
         Menu {

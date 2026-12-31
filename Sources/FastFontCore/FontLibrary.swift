@@ -55,7 +55,10 @@ public final class FontLibrary: Sendable {
             if !folder.isEmpty { folders[Self.key(f.sourceID, folder), default: []].append(f) }
         }
         byID = ids; bySource = sources; issueCount = issues
-        self.copies = copies.filter { $0.value > 1 }
+        // A style that is in one file twice, or a file that is in two folders of the library at once, isn't a copy.
+        var twice: [String: Set<String>] = [:]
+        for f in faces where f.health == .valid && copies[f.styleKey]! > 1 { twice[f.styleKey, default: []].insert(f.path) }
+        self.copies = twice.mapValues(\.count).filter { $0.value > 1 }
         duplicateCount = self.copies.count
         families = order.map { FontFamily(id: $0, faces: groups[$0]!) }
         byFamily = Dictionary(families.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
