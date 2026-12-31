@@ -30,11 +30,12 @@ struct Facts: View {
             if let v = d.version { Fact("Version", v, width: width) }
             if let v = d.designer { Fact("Designer", v, width: width) }
             if let v = d.manufacturer { Fact("Maker", v, width: width) }
+            LicenceFact(face: face, width: width)
             if all {
                 if let v = d.about { Fact("About", v, width: width) }
                 if let v = d.copyright { Fact("Copyright", v, width: width) }
                 if let v = d.trademark { Fact("Trademark", v, width: width) }
-                if let v = d.license { Fact("License", v, width: width) }
+                if let v = d.license { Fact("License Text", v, width: width) }
                 link("Designer’s Page", d.designerURL); link("Maker’s Page", d.vendorURL); link("License Page", d.licenseURL)
             }
             if let day = face.added { Fact("Added", PartDate.day(day), width: width) }
@@ -44,6 +45,29 @@ struct Facts: View {
         if let text, let url = URL(string: text.contains("://") ? text : "https://" + text), ["http", "https"].contains(url.scheme ?? "") {
             HStack(alignment: .firstTextBaseline, spacing: 10) { Text(label).foregroundStyle(.secondary).frame(width: width, alignment: .leading); Link(text, destination: url).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading) }.font(.system(size: 12))
         }
+    }
+}
+
+/// Which kind of licence it is, and a way to find it when there is none.
+struct LicenceFact: View {
+    let face: FontFace, width: CGFloat
+    @State private var kind: FontLicence?
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            if width > 0 { Text("License").foregroundStyle(.secondary).frame(width: width, alignment: .leading) }
+            if let kind {
+                Text(FilterWords.licence(kind)).fontWeight(width > 0 ? .regular : .semibold)
+                if kind == .none { Button("Search the Web") { Self.search(face) }.buttonStyle(.link) }
+            } else { Text(verbatim: " ") }
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 12))
+        .task(id: face.id) { let f = face, new = await Task.detached(priority: .userInitiated) { f.licence }.value; if !Task.isCancelled { kind = new } }
+    }
+    static func search(_ face: FontFace) {
+        var u = URLComponents(string: "https://www.google.com/search")!
+        u.queryItems = [URLQueryItem(name: "q", value: "\(face.family) font license")]
+        if let url = u.url { NSWorkspace.shared.open(url) }
     }
 }
 

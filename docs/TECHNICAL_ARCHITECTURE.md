@@ -60,6 +60,10 @@ A font file with several fonts in it can only be switched on as a whole.
 - The requests say nothing about the user or the Mac.
 - **Trying out:** a double-click brings the whole family into the cache folder (`Trials.swift`), not into the library. It goes away half an hour after it was last needed, and always when FastFont opens or quits. Downloading it, switching it on, or putting it into Favorites or a collection moves the same files into the library, so nothing is loaded twice. Compare only borrows families in the same way.
 
+## Finding fonts in pictures
+
+[FINDER.md](FINDER.md) explains it. `FontSpotter` in the core does the work, `FontFinder` in the app holds what is on the page. No service is asked, except Google Fonts for a few letters of the families that might fit.
+
 ## State in the app
 
 One object for each concern, all on the main actor and `@Observable`: `Library` (the library and every change to it), `Browser` (what is shown and selected), `GoogleFonts`, `Prefs`. Views read from them, and no work happens in views.

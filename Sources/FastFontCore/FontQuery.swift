@@ -3,6 +3,9 @@ import Foundation
 /// One line or card in the browser: a family with the styles that fit, or a single style.
 public struct FontEntry: Identifiable, Sendable {
     public let id: String, family: FontFamily, faces: [FontFace], isWholeFamily: Bool
+    init(id: String, family: FontFamily, faces: [FontFace], isWholeFamily: Bool) { self.id = id; self.family = family; self.faces = faces; self.isWholeFamily = isWholeFamily }
+    /// A family with all its styles, wherever it was found.
+    public init(_ family: FontFamily, active: Set<String>) { self.init(id: family.id, family: family, faces: family.styles.map { $0.best(active) }, isWholeFamily: true) }
     /// Stands for the family in its preview.
     public var sample: FontFace {
         faces.min { a, b in Self.distance(a) < Self.distance(b) } ?? faces[0]
@@ -43,7 +46,7 @@ public struct FontQuery: Sendable {
         case .smartFilter(let id):
             guard let f = document.smartFilters.first(where: { $0.id == id }) else { return [] }
             return matching(library.faces, f.criteria, library: library, favorites: document.favorites, active: active)
-        case .playground, .provider: return []
+        case .playground, .finder, .provider: return []
         }
     }
 
@@ -67,6 +70,7 @@ public struct FontQuery: Sendable {
             }
             return true
         }
+        if let wanted = c.licences, !wanted.isEmpty { fits = fits.filter { wanted.contains($0.licence) } }
         if !words.isEmpty {
             let exact = fits.filter { words.matches($0.search) }
             // Only when nothing is spelled like that: what comes close.

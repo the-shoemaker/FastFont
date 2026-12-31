@@ -13,7 +13,7 @@ struct MainPage: View {
     var body: some View {
         VStack(spacing: 0) {
             title.zIndex(1)
-            if browser.place == .playground { ComparePage() } else {
+            if browser.place == .playground { ComparePage() } else if browser.place == .finder { FinderPage() } else {
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
                         if hasControls { VStack(spacing: 0) { Controls().padding(.bottom, 10); Notes() }.padding(.horizontal, GridView.edge).zIndex(1) }
@@ -25,10 +25,12 @@ struct MainPage: View {
             }
         }
         .ignoresSafeArea(.container, edges: .top)
+        .background { if let c = Stage.worn { c.paper.ignoresSafeArea() } }
         .overlay(alignment: .bottom) { Toast() }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0; MainWindow.shared.fit($0, isOpen: sidebar.isOpen) }
         .onChange(of: sidebar.isOpen) { MainWindow.shared.fit(width, isOpen: sidebar.isOpen) }
         .modifier(TakesFiles(shows: true))
+        .sheet(isPresented: Binding { MoveIn.now.sheet != nil } set: { if !$0 { MoveIn.now.sheet?.close() } }) { if let m = MoveIn.now.sheet { MoveInSheet(move: m) } }
     }
 
     /// Before the first folder there is nothing to filter.
@@ -47,6 +49,7 @@ struct MainPage: View {
     }
     private var sub: String? {
         if browser.place == .playground { return browser.compared.isEmpty ? nil : String(localized: "\(browser.compared.count) fonts") }
+        if browser.place == .finder { return nil }
         if browser.isGoogle, GoogleFonts.shared.families.isEmpty { return GoogleFonts.shared.isLoading ? String(localized: "Loading…") : nil }
         guard browser.isReady, hasControls else { return nil }
         let n = browser.selection.count
@@ -118,9 +121,10 @@ struct SampleField: View {
         .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 8, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.primary.opacity(isOn ? 0.3 : 0.09)) }
         .onAppear { draft = text }
-        .onChange(of: text) { if draft != text { draft = text } }
-        // Not a new picture of every font for every letter.
-        .task(id: draft) { guard draft != text else { return }; try? await Task.sleep(for: .milliseconds(180)); if !Task.isCancelled { text = draft.isEmpty ? SampleText.builtIn[0].text : draft } }
+        // With every letter. An empty field shows the first sample text, but stays empty while somebody is typing in it.
+        .onChange(of: draft) { let new = draft.isEmpty ? SampleText.builtIn[0].text : draft; if new != text { text = new } }
+        .onChange(of: text) { if draft != text, !(draft.isEmpty && isOn) { draft = text } }
+        .onChange(of: isOn) { if !isOn, draft.isEmpty { draft = text } }
     }
 }
 /// A small button of only a symbol: it answers the pointer, and its whole square can be clicked.
@@ -218,7 +222,11 @@ private struct FirstStart: View {
             Text("Where are your fonts?").font(.title2.bold())
             Text("Choose the folder with your font files. FastFont only reads it and never changes your files. Or start with the free fonts from Google.").foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 380)
             Text("You can also drop fonts or a ZIP here.").font(.callout).foregroundStyle(.tertiary)
-            HStack(spacing: 10) { Button("Add Folder…") { AppMenu.addFolder() }.buttonStyle(.borderedProminent); Button("Browse Google Fonts") { Browser.shared.go(Browser.googlePlace) } }.controlSize(.large).padding(.top, 6)
+            HStack(spacing: 10) {
+                if MoveIn.isThere(.fontBase) { Button("Import from FontBase…") { MoveIn.start(.fontBase) }.buttonStyle(.borderedProminent); Button("Add Folder…") { AppMenu.addFolder() } } else { Button("Add Folder…") { AppMenu.addFolder() }.buttonStyle(.borderedProminent) }
+                Button("Browse Google Fonts") { Browser.shared.go(Browser.googlePlace) }
+            }
+            .controlSize(.large).padding(.top, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, MainPage.bar)
     }

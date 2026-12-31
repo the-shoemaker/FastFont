@@ -206,8 +206,10 @@ public struct SmartFilterCriteria: Hashable, Codable, Sendable {
     public var sourceIDs: Set<UUID>
     public var minimumStyles: Int?
     public var maximumStyles: Int?
+    /// Missing in filters saved before 1.2.
+    public var licences: Set<FontLicence>?
 
-    public init(searchText: String = "", activation: SmartActivationState = .any, formats: Set<String> = [], styleTraits: Set<String> = [], variableOnly: Bool = false, favoritesOnly: Bool = false, requiredTableTags: Set<String> = [], scripts: Set<String> = [], sourceIDs: Set<UUID> = [], minimumStyles: Int? = nil, maximumStyles: Int? = nil) {
+    public init(searchText: String = "", activation: SmartActivationState = .any, formats: Set<String> = [], styleTraits: Set<String> = [], variableOnly: Bool = false, favoritesOnly: Bool = false, requiredTableTags: Set<String> = [], scripts: Set<String> = [], sourceIDs: Set<UUID> = [], minimumStyles: Int? = nil, maximumStyles: Int? = nil, licences: Set<FontLicence>? = nil) {
         self.searchText = searchText
         self.activation = activation
         self.formats = formats
@@ -219,6 +221,7 @@ public struct SmartFilterCriteria: Hashable, Codable, Sendable {
         self.sourceIDs = sourceIDs
         self.minimumStyles = minimumStyles
         self.maximumStyles = maximumStyles
+        self.licences = licences
     }
 }
 
@@ -275,6 +278,7 @@ public enum LibraryLocation: Hashable, Sendable {
     case recentlyAdded
     case duplicates
     case playground
+    case finder
     case provider(String)
     case source(UUID)
     case folder(UUID, String)

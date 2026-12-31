@@ -1,0 +1,73 @@
+# name used in truth.txt, page on Wikimedia Commons
+Albertus_01	File:Alderman’s Walk.jpg
+Albertus_03	File:Bartholomew Place EC1 (28622596327).jpg
+Albertus_08	File:French Ordinary Court EC3. A street beneath a building. (15328437278).jpg
+Albertus_10	File:Frimley Street E1. (22647929446).jpg
+Albertus_12	File:Globe View Walkway sign - 2025-10-08.jpg
+Albertus_13	File:Gt St Thomas Apostle EC4 (3608593400).jpg
+AmericanTypewr_00	File:"I Love NY MetroCards" (10464494876).jpg
+Banco_07	File:Saint-Claude - Ancien magasin confection police Banco (nov 2022).jpg
+BankGothic_02	File:Casa Museu Irene Lisboa 03.jpg
+BankGothic_06	File:Glocallogo.jpg
+BankGothic_08	File:HK Central Des Voeux Road evening Tram body ads Chow Sang Sang Marco Bicego C1203-1 (1).JPG
+Bauhaus_02	File:Boutique do Leão.JPG
+Bauhaus_08	File:HK 葵青區 Kwai Tsing 青衣城 Maritime Square mall shop December 2020 SSG 38.jpg
+BrushScript_07	File:Drogheda Is A Bit Of A Puzzel (2805027288).jpg
+BrushScript_12	File:HK SKW 筲箕灣 Shau Kei Wan 筲箕灣東大街 105 Main Street East 東成樓 Tung Shing House 新龍珠餅店 New Dragan Ball Bakery October 2021 SS2 01.jpg
+CooperBlack_01	File:Aerial, Épiais-lès-Louvres (SIAE2200).jpg
+CooperBlack_08	File:DSCF3182.JPG
+CooperBlack_10	File:EAB02.jpg
+CooperBlack_13	File:EasyGym, North End Road, Fulham, London 01.jpg
+DIN_02	File:Ansichten vom Untreusee 20250316 HOF5427 RAW-Export.jpg
+DIN_05	File:Infoschild Adenauer Hof 20191212 01.jpg
+DIN_06	File:Infoschild Stadtverwaltung Hof 20200405 02.jpg
+DIN_09	File:Ortsschild Hof am Untreusee 20210508 134205.jpg
+DIN_13	File:Straßennamensschild Hofecker Straße Hof (Saale) 20220712 130448.jpg
+Eurostile_00	File:Cinema Novetats, Barcelona 2007.jpg
+Eurostile_02	File:Gigerplatz street name sign.jpg
+Eurostile_04	File:Iron Range Off-Highway Vehicle (OHV) Recreation Area, Minnesota (28064197648).jpg
+Frutiger_01	File:Actrapid vial.jpg
+Frutiger_04	File:Ardwick railway station sign.jpg
+Frutiger_05	File:Bryn railway station (3).JPG
+Frutiger_09	File:Milnrow railway station.jpg
+Frutiger_12	File:Sleights railway station MMB 03.jpg
+Futura_00	File:20211016 Miramare Sign Futura.jpg
+Futura_01	File:2 FS E652 023 Domodossola 070916.jpg
+Futura_03	File:Apollo 13 plaque.jpg
+Futura_05	File:BlaufeldenCIMG1286.JPG
+Futura_09	File:Fermata l’Aquila sassa NSI.jpg
+Futura_10	File:Fredrikshovsgatan skylt, febr 2021.jpg
+Futura_13	File:Glasbruksgatan skylt, mars 2019.jpg
+GillSans_02	File:BBC Broadcasting House, Belfast, October 2010 (02).JPG
+HighwayGothic_02	File:Entrega de la ampliación y modernización del Periférico Pablo García y Montilla. (21612616943).jpg
+HighwayGothic_12	File:On the way to Hormiguero - Sign, Campeche, Mexico.jpg
+ITCBenguiat_02	File:De Roos Modeschoenen Klundert P1170440.jpg
+Impact_12	File:Evul cat is evul.jpg
+MotterTektura_00	File:Apple II-IMG 7073.jpg
+MotterTektura_01	File:Apple II-IMG 7074.jpg
+MotterTektura_02	File:Apple II-IMG 7077.jpg
+MotterTektura_04	File:HK SKD TSO 將軍澳 Tseung Kwan O 將軍澳中心 Park Central shopping mall 服裝店 clothing shop Reebok April 2022 Px3.jpg
+Myriad_00	File:'BEWARE FALLING COCONUTS' sign in Honolulu, Hawaii.JPG
+Myriad_01	File:201704 Nan Jing Zhan in NJM Song.jpg
+Myriad_05	File:Entrance to the Levada metro station.jpg
+Myriad_07	File:Entrance to the Zavodska metro station.jpg
+Myriad_08	File:Exit for Malysheva Metro Station - Kharkiv (Kharkov) - Ukraine (42240653220).jpg
+Optima_01	File:Hospital Sign Tucson Medical Center.jpg
+Papyrus_02	File:Mariner Towers Apartments, Buffalo, New York, March 2015.jpg
+Papyrus_03	File:Megalodon jaw reproduction at NC Aquarium.jpg
+Peignot_00	File:Akihabara Electric Town plaza - panoramio.jpg
+Peignot_01	File:Bakery (54106690294).jpg
+Peignot_02	File:Bike Boy poster.jpg
+Peignot_03	File:HK WC 灣仔 Wan Chai 茂蘿街 Mallory Street November 2021 SS2 02.jpg
+Peignot_05	File:Intellivision Flashback 2.jpg
+Peignot_06	File:Intellivision in museum.jpg
+Peignot_07	File:Kamimaezu Station 20210820-12.jpg
+Peignot_10	File:Mattel Electronics Intellivision 20190714a.jpg
+Peignot_11	File:NGO Chikusa Jiyugaoka 20220630-03.jpg
+TheSans_01	File:Sprint retail store frontage, New Mexico.jpg
+Univers_01	File:Panneau de la gare d'Orry-la-Ville.jpg
+Univers_02	File:Panneau indicatif en gare d'Orry-la-Ville.jpg
+Univers_03	File:SamTrans bus stop at San Francisco Airport.jpg
+Windsor_00	File:WEC-69F-C.jpg
+Windsor_01	File:Whole Earth Catalog (1975) (15604607615).jpg
+Windsor_02	File:Whole Earth Catalog back cover 1972.jpg

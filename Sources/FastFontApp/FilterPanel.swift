@@ -18,8 +18,15 @@ enum FilterWords {
     }
     static func table(_ tag: String) -> String { tables.first { $0.tag.trimmingCharacters(in: .whitespaces) == tag.trimmingCharacters(in: .whitespaces) }.map { String(localized: $0.name) } ?? tag }
 
+    static func licence(_ l: FontLicence) -> String {
+        switch l {
+        case .open: String(localized: "Open Font License"); case .free: String(localized: "Other free license"); case .personal: String(localized: "Personal use or trial")
+        case .own: String(localized: "Own terms"); case .none: String(localized: "No license found")
+        }
+    }
+
     @MainActor static func list(_ c: SmartFilterCriteria) -> String {
-        var words = c.formats.sorted() + StyleTraits.names.map(\.0).filter(c.styleTraits.contains).map(trait) + c.requiredTableTags.sorted().map(table) + scripts.filter(c.scripts.contains).map(script)
+        var words = c.formats.sorted() + StyleTraits.names.map(\.0).filter(c.styleTraits.contains).map(trait) + c.requiredTableTags.sorted().map(table) + scripts.filter(c.scripts.contains).map(script) + FontLicence.allCases.filter { c.licences?.contains($0) == true }.map(licence)
         if c.variableOnly { words.append(String(localized: "Variable")) }
         if c.favoritesOnly { words.append(String(localized: "Favorites")) }
         words += Library.shared.document.sources.filter { c.sourceIDs.contains($0.id) }.map(\.name)
@@ -34,6 +41,7 @@ struct FilterPanel: View {
     @Bindable private var browser = Browser.shared
     private var library: Library { .shared }
     let close: () -> Void
+    static var size: CGSize { CGSize(width: 340, height: Library.shared.document.sources.count > 1 ? 560 : 490) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -41,6 +49,10 @@ struct FilterPanel: View {
                 VStack(alignment: .leading, spacing: 18) {
                     part("Format") { chips(FilterWords.formats, \.formats) { $0 } }
                     part("Style") { chips(StyleTraits.names.map(\.0), \.styleTraits, FilterWords.trait) }
+                    part("License") {
+                        Flow { ForEach(FontLicence.allCases, id: \.self) { l in chip(FilterWords.licence(l), Binding { browser.criteria.licences?.contains(l) == true } set: { on in
+                            var all = browser.criteria.licences ?? []; if on { all.insert(l) } else { all.remove(l) }; browser.criteria.licences = all.isEmpty ? nil : all }) } }
+                    }
                     part("Only") {
                         Flow { chip(String(localized: "Variable"), $browser.criteria.variableOnly); chip(String(localized: "Favorites"), $browser.criteria.favoritesOnly) }
                     }
@@ -63,7 +75,7 @@ struct FilterPanel: View {
             }
             .padding(.horizontal, 18).padding(.vertical, 12)
         }
-        .frame(width: 340, height: library.document.sources.count > 1 ? 560 : 490)
+        .frame(width: Self.size.width, height: Self.size.height)
     }
 
     private func part(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> some View) -> some View {

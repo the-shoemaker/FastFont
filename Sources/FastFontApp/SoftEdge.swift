@@ -14,10 +14,13 @@ extension View {
 }
 private struct SoftTop: ViewModifier {
     @State private var strength = 0.0
+    @Environment(\.ground) private var ground
     func body(content: Content) -> some View {
         content.onScrollGeometryChange(for: Double.self) { min(max(($0.contentOffset.y + $0.contentInsets.top) / 22, 0), 1) } action: { strength = $1 }
             .contentMargins(.top, SoftEdge.reach, for: .scrollContent).contentMargins(.top, SoftEdge.reach, for: .scrollIndicators)
-            .overlay(alignment: .top) { Rectangle().fill(Color(nsColor: .windowBackgroundColor)).mask { PartFade.edge(.bottom) }.frame(height: SoftEdge.length).opacity(strength).allowsHitTesting(false) }
+            .overlay(alignment: .top) { Rectangle().fill(ground).mask { PartFade.edge(.bottom) }.frame(height: SoftEdge.length).opacity(strength).allowsHitTesting(false) }
+            // Right below the window's edge a scroll view goes on up to it, and what it holds would come out again above the fade.
+            .clipped()
             .padding(.top, -SoftEdge.reach)
     }
 }

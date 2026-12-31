@@ -24,6 +24,9 @@
 	<key>SUPublicEDKey</key><string>Qafj4GAscnlsZZk5hpDnlGZjnUwv+y7dEro+8odM9iw=</string>
 	<key>SUEnableAutomaticChecks</key><false/>
 	<key>SUScheduledCheckInterval</key><integer>86400</integer>
+	<!-- Taking a picture of text to find its font, also with an iPhone. The words are in InfoPlist.strings as well. -->
+	<key>NSCameraUsageDescription</key><string>To take a picture of text and find out which font it is. The picture stays on this Mac.</string>
+	<key>NSCameraUseContinuityCameraDeviceType</key><true/>
 	<!-- What is dragged from the list to the sidebar. -->
 	<key>UTExportedTypeDeclarations</key>
 	<array>
@@ -53,6 +56,12 @@
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>None</string>
 			<key>LSItemContentTypes</key><array><string>public.zip-archive</string><string>com.rarlab.rar-archive</string><string>org.7-zip.7-zip-archive</string><string>public.tar-archive</string></array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key><string>Picture</string>
+			<key>CFBundleTypeRole</key><string>Viewer</string>
+			<key>LSHandlerRank</key><string>None</string>
+			<key>LSItemContentTypes</key><array><string>public.image</string></array>
 		</dict>
 	</array>
 </dict>

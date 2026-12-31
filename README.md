@@ -70,6 +70,14 @@ If the same styles come as variable font, OTF and TTF, you only get one of them,
 
 The whole catalog sits next to your own fonts, with the same grid and the same switch. Double-click a family to get all its styles, glyphs and axes and try them out. If you don't keep it, it goes away again by itself. If you download it, switch it on, like it or put it into a collection, it stays.
 
+### Find out which font that is
+
+<img src="docs/screenshots/finder.png" alt="A picture of a sign on the left, and the matching font from Google Fonts on the right">
+
+Drop in a photo or a screenshot, paste it, or use the camera of your Mac or iPhone. FastFont reads the text and compares the letters with your library, all of Google Fonts and 2,400 fonts from other shops. Rest the pointer on a result to lay it over the picture. All of this happens on your Mac, without an account.
+
+It doesn't always get it right. In a test with 78 lines of text from real photos the right font came first 51 times and was among the first five 64 times. [How it works and how good it is](docs/FINDER.md).
+
 ### Compare
 
 <img src="docs/screenshots/compare.png" alt="Five serif fonts below each other with the same sentence">
@@ -91,6 +99,7 @@ Type with it, move the axes of a variable font, look through all its glyphs, see
 
 - **Collections** for projects and clients, **favorites**, and **smart filters** that fill themselves, for example all variable fonts.
 - **Search** by name, style or folder. Typos are fine.
+- **Filters** by format, style, language, license and more. Any of them can become a smart filter.
 - **Duplicates** shows which styles you have in several places, and **Problems** which files are damaged or missing.
 - **Storage** in the settings shows what takes up space: your folders, the downloads from Google and the copies of active fonts. Unused downloads are gone with one click.
 - **Undo** works for everything, even for deleting a collection.
@@ -106,15 +115,16 @@ FastFont speaks English and German and follows the language of your Mac.
 
 - It can't switch off the fonts that come with macOS. Nobody can.
 - It reads TTF, OTF, TTC and OTC. Web fonts (WOFF) don't show up.
+- Coming from FontBase? Under Settings, General, one button brings its folder, collections and active fonts over. FontBase keeps everything it has.
 - It unpacks ZIP, RAR, 7z and tar. An archive with a password has to be opened in the Finder first.
 - A TTC file with several fonts in it can only be switched on as a whole.
 - Some apps only notice a new font after they're opened again.
 
 ## Privacy
 
-No account, no analytics, no tracking. Your library stays on your Mac. FastFont connects to:
+No account, no analytics, no tracking. Your library stays on your Mac, and so do the pictures you look at. FastFont connects to:
 
-- **Google Fonts**, once a day for the catalog, and for the previews and families you look at there. Google sees your IP address, which family it is about and the sample text of a preview.
+- **Google Fonts**, once a day for the catalog, and for the previews and families you look at there. Google sees your IP address, which family it is about and the sample text of a preview. When you look for the font in a picture, it also loads fonts that might fit, with only the letters from the picture.
 - **GitHub**, once a day to look for a new version, only if you allow it.
 - **nsbmedia.ch**, once a day at most to look for notices about important updates, only if you allow the update check. The server sees your IP address and the name of the file.
 

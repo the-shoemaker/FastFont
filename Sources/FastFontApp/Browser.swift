@@ -53,6 +53,8 @@ final class Browser {
 
     static let googlePlace = LibraryLocation.provider("google-fonts")
     var isGoogle: Bool { place == Self.googlePlace }
+    /// Comparing and finding are pages of their own, without a list.
+    var hasList: Bool { place != .playground && place != .finder }
     var selected: [BrowserItem] { items.filter { selection.contains($0.id) } }
     var selectedFaces: [FontFace] { selected.flatMap(\.faces) }
 
@@ -77,7 +79,7 @@ final class Browser {
 
     var filterCount: Int {
         let c = criteria
-        return c.formats.count + c.styleTraits.count + c.requiredTableTags.count + c.scripts.count + c.sourceIDs.count + (c.variableOnly ? 1 : 0) + (c.favoritesOnly ? 1 : 0) + (c.minimumStyles == nil ? 0 : 1) + (c.maximumStyles == nil ? 0 : 1)
+        return c.formats.count + c.styleTraits.count + c.requiredTableTags.count + c.scripts.count + c.sourceIDs.count + (c.licences?.count ?? 0) + (c.variableOnly ? 1 : 0) + (c.favoritesOnly ? 1 : 0) + (c.minimumStyles == nil ? 0 : 1) + (c.maximumStyles == nil ? 0 : 1)
     }
     /// Search and filters together, as they are saved.
     var wanted: SmartFilterCriteria { var c = criteria; c.searchText = search; return c }
@@ -191,6 +193,7 @@ final class Browser {
         case .duplicates: return String(localized: "Duplicates")
         case .issues: return String(localized: "Problems")
         case .playground: return String(localized: "Compare")
+        case .finder: return String(localized: "Find a Font")
         case .provider: return "Google Fonts"
         case .source(let id): return d.sources.first { $0.id == id }?.name ?? ""
         case .folder(_, let path): return (path as NSString).lastPathComponent
@@ -201,5 +204,5 @@ final class Browser {
 }
 
 private extension LibraryLocation {
-    var keepsFilters: Bool { switch self { case .smartFilter, .playground, .provider: false; default: true } }
+    var keepsFilters: Bool { switch self { case .smartFilter, .playground, .finder, .provider: false; default: true } }
 }

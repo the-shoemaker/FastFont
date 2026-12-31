@@ -79,6 +79,16 @@ public actor LibraryStore {
         return Loaded(document: document, faces: faces, cameFromOldLibrary: true)
     }
 
+    /// A copy of what the user made, before something big is changed. The last three stay.
+    @discardableResult public func keepCopy(_ why: String, of document: LibraryDocument) throws -> URL {
+        let start = "before-\(why)-", url = folder.appendingPathComponent(start + String(Int(Date().timeIntervalSince1970)) + ".json"), fm = FileManager.default
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Self.encoder.encode(document).write(to: url, options: .atomic)
+        let old = ((try? fm.contentsOfDirectory(atPath: folder.path)) ?? []).filter { $0.hasPrefix(start) && $0.hasSuffix(".json") }.sorted()
+        for name in old.dropLast(3) { try? fm.removeItem(at: folder.appendingPathComponent(name)) }
+        return url
+    }
+
     public func save(_ document: LibraryDocument) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // One step back, at most every ten minutes, so a bad moment can't take both.

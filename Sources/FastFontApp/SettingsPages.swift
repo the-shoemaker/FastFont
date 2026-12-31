@@ -93,6 +93,14 @@ private struct FoldersPage: View {
             PartCard("Active Fonts", note: "FastFont puts copies of your active fonts here, and macOS picks them up. They stay active when FastFont is closed. Your own files are never changed.") {
                 row("Active Fonts", prefs.activationFolder, Place.activation) { url in Task { await Library.shared.moveActivation(to: url) } }.partSpot("activation")
             }
+            let others = MoveIn.App.allCases.filter(MoveIn.isThere)
+            if !others.isEmpty {
+                PartCard("Coming from Another App", note: "The other app keeps everything it has.") {
+                    ForEach(others, id: \.self) { app in
+                        LabeledContent { Button("Import…") { MoveIn.start(app) } } label: { Text(verbatim: app.name); Text(app == .fontBase ? "Folder, collections, active fonts and settings" : "Collections") }.partSpot("import." + app.rawValue)
+                    }
+                }
+            }
             PartCard("Downloads", note: "Families you have already downloaded stay in the old folder. FastFont goes on showing it under Folders.") {
                 row("Google Fonts", prefs.providerFolder, Place.providers) { prefs.providerFolder = $0; GoogleFonts.shared.libraryChanged(); Browser.shared.refresh() }.partSpot("provider")
                 row("Copied Files", prefs.downloadsFolder, Place.downloads) { prefs.downloadsFolder = $0 }.partSpot("downloads")
@@ -128,6 +136,7 @@ enum Entries {
          PartEntry("Active Fonts", page: "folders", section: "Active Fonts", also: "activation folder, Library, aktive Schriften", spot: "activation"),
          PartEntry("Google Fonts Folder", page: "folders", section: "Downloads", also: "provider folder, Ordner", spot: "provider"),
          PartEntry("Copied Files", page: "folders", section: "Downloads", also: "download copy, export, Kopien, Downloads", spot: "downloads"),
+         PartEntry("Coming from Another App", page: "folders", also: "FontBase, Font Book, import, migrate, switch, Schriftsammlung, importieren, umziehen, übernehmen", spot: "import.fontBase"),
          PartEntry("Storage", page: "storage", also: "disk space, size, how much space, room, free space, Speicherplatz, Grösse, Platz, belegt, frei"),
          PartEntry("Manage Downloads", page: "storage", section: "Google Fonts", also: "delete downloads, remove families, löschen, entfernen", spot: "manage"),
          PartEntry("Unused Downloads", page: "storage", section: "Google Fonts", also: "clear, clean, delete, trash, disk space, löschen, aufräumen, Papierkorb, Speicherplatz", spot: "unused"),

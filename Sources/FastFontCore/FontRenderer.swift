@@ -6,6 +6,8 @@ import Foundation
 public enum FontSample: Hashable, Sendable {
     case face(FontFace)
     case google(GoogleFamily)
+    /// One of its styles, such as "700i".
+    case googleStyle(GoogleFamily, String)
 }
 
 public struct PreviewImage: @unchecked Sendable {
@@ -43,7 +45,11 @@ public final class FontRenderer: Sendable {
     public func draw(_ request: Request) async throws -> PreviewImage {
         if let ready = ready(request) { return ready }
         let loaded: LoadedFont?
-        if case .google(let family) = request.sample { loaded = try await google.font(for: family, text: request.text) } else { loaded = nil }
+        switch request.sample {
+        case .google(let family): loaded = try await google.font(for: family, text: request.text)
+        case .googleStyle(let family, let style): loaded = await google.fonts(for: [(family, style)], letters: request.text)[0]; if loaded == nil { try Task.checkCancellation(); throw GoogleFontsError.unreachable }
+        case .face: loaded = nil
+        }
         try await gate.enter()
         defer { gate.leave() }
         try Task.checkCancellation()

@@ -54,6 +54,7 @@ final class Prefs {
     var tidyFonts: Bool { didSet { d.set(!tidyFonts, forKey: "addsFontsAsTheyAre") } }
     var fontVersion: FontImport.Version { didSet { d.set(fontVersion.rawValue, forKey: "addsFontVersion") } }
 
+
     static let sizes = 16.0...96.0
     private init() {
         func folder(_ key: String, _ usual: URL) -> URL { Place.defaults.string(forKey: key).map { URL(fileURLWithPath: $0, isDirectory: true) } ?? usual }

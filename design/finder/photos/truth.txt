@@ -1,0 +1,79 @@
+Albertus_|ALDERMAN|Albertus
+Albertus_|BARTHOLOMEW|Albertus
+Albertus_|FRENCH ORD|Albertus
+Albertus_|^COURT|Albertus
+Albertus_|FRIMLEY|Albertus
+Albertus_|GLOBE|Albertus
+Albertus_|WALKWAY|Albertus
+Albertus_|THOMAS|Albertus
+Albertus_|APOSTLE|Albertus
+AmericanTypewr_|NY|American Typewriter
+ArnoldBcklinfo_|SCHWEBEBAHN|B(oe|ö|o)cklin
+Banco_|HIGHWAY|Banco
+Banco_|CONFECTION|Banco
+BankGothic_|IRENE LISBOA|Bank ?Gothic
+BankGothic_|BICEGO|Bank ?Gothic
+BankGothic_|GLOCAL|Bank ?Gothic
+Bauhaus_|BOUTIQUE|Bauhaus
+Bauhaus_|Inspire|Bauhaus
+BrushScript_|^Dry|Brush Script
+BrushScript_|Puz|Brush Script
+BrushScript_|Witch|Brush Script
+BrushScript_|Dragon|Brush Script
+BrushScript_|FRIENDLY|Brush Script
+CooperBlack_|easyJ|Cooper
+CooperBlack_|easyGym|Cooper
+CooperBlack_|easyB|Cooper
+DIN_|Betreten|DIN
+DIN_|Lebensgefahr|DIN
+DIN_|Hochschulstadt|DIN
+DIN_|Hofecker|DIN
+DIN_|Konrad-Ad|DIN
+DIN_|Winter|DIN
+Eurostile_|Gigerplatz|Eurostile|Microgramma
+Eurostile_|IRON RANGE|Eurostile|Microgramma
+Eurostile_|RECREATION|Eurostile|Microgramma
+Eurostile_|NOVEDADES|Eurostile|Microgramma
+Frutiger_|Ardwick|Frutiger
+Frutiger_|Bryn|Frutiger
+Frutiger_|Milnrow|Frutiger
+Frutiger_|Sleights|Frutiger
+Frutiger_|Actrapid|Frutiger
+Frutiger_|international|Frutiger
+Futura_|APOLLO 13|Futura
+Futura_|Fredriks|Futura
+Futura_|Stallm|Futura
+Futura_|Glasbruk|Futura
+Futura_|Domodossola|Futura
+Futura_|Aquila|Futura
+Futura_|Miramare|Futura
+Futura_|BLAUFELDEN|Futura
+GillSans_|NORTHERN|Gill Sans
+Impact_|EVUL|Impact
+ITCBenguiat_|SCHOENEN|Benguiat
+HighwayGothic_|MERIDA|Highway|Interstate|Overpass
+HighwayGothic_|HORMIG|Highway|Interstate|Overpass
+HighwayGothic_|MUNDO|Highway|Interstate|Overpass
+Mistral_|Maritime|Mistral
+MotterTektura_|apple|Motter Tek|MotterTek
+MotterTektura_|Reebok|Motter Tek|MotterTek
+Myriad_|Nanjing|Myriad
+Myriad_|^Station|Myriad
+Myriad_|Levada|Myriad
+Myriad_|Zavodska|Myriad
+Myriad_|Zavod Im|Myriad
+Myriad_|BEWARE|Myriad
+Optima_|PCCU|Optima
+Papyrus_|Mariner|Papyrus
+Papyrus_|Megalodon|Papyrus
+Peignot_|DE FRANCE|Peignot
+Peignot_|INTELLIV|Peignot
+Peignot_|RABELAIS|Peignot
+Peignot_|FREAKOUT|Peignot
+Peignot_|CAFE|Peignot
+TheSans_|Sprint|TheSans|The ?Sans
+Univers_|ORRY|Univers
+Univers_|Transit|Univers|Helvetica
+Windsor_|WHOLE EARTH|Windsor
+Windsor_|Catalog$|Windsor
+Windsor_|together|Windsor

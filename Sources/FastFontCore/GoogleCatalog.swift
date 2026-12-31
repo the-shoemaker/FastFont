@@ -226,6 +226,62 @@ public actor GooglePreviews {
         try? data.write(to: file, options: .atomic)
         return font
     }
+    /// Several styles at once with only some letters, for a closer look at fonts that may be the one in a picture. What can't be had is left out.
+    public func fonts(for wanted: [(family: GoogleFamily, style: String)], letters: String) async -> [Int: LoadedFont] {
+        let letters = String(Set(letters.filter { !$0.isWhitespace }).sorted()), sum: UInt64 = letters.utf8.reduce(5381) { (a: UInt64, b: UInt8) in a &* 33 &+ UInt64(b) }
+        var found: [Int: LoadedFont] = [:], families: [(family: GoogleFamily, styles: [(style: String, at: Int)])] = []
+        func file(_ f: GoogleFamily, _ s: String) -> URL { folder.appendingPathComponent("\(f.folderName)-\(s)-\(String(sum, radix: 36)).ttf") }
+        for (i, w) in wanted.enumerated() {
+            if let data = try? Data(contentsOf: file(w.family, w.style)), let font = Self.descriptor(data) { found[i] = font; continue }
+            if let at = families.firstIndex(where: { $0.family == w.family }) { families[at].styles.append((w.style, i)) } else { families.append((w.family, [(w.style, i)])) }
+        }
+        guard !families.isEmpty, !letters.isEmpty else { return found }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let session = session
+        await withTaskGroup(of: [(Int, URL, Data)].self) { group in
+            for start in stride(from: 0, to: families.count, by: 8) {
+                let part = Array(families[start..<min(start + 8, families.count)])
+                group.addTask {
+                    func css(_ part: [(family: GoogleFamily, styles: [(style: String, at: Int)])]) async -> [String: URL] {
+                        guard let url = Self.address(part.map { ($0.family.name, $0.styles.map(\.style)) }, letters), let (data, response) = try? await session.data(from: url), (response as? HTTPURLResponse)?.statusCode == 200 else { return [:] }
+                        return Self.styleLinks(String(decoding: data, as: UTF8.self))
+                    }
+                    var links = await css(part)
+                    // One name Google doesn't like spoils the whole request, so then each on its own.
+                    if links.isEmpty, part.count > 1 { for one in part { links.merge(await css([one])) { a, _ in a } } }
+                    let all = links
+                    return await withTaskGroup(of: (Int, URL, Data)?.self) { files in
+                        for p in part { for (s, i) in p.styles { if let url = all[p.family.name + "|" + s] { let to = file(p.family, s); files.addTask { (try? await session.data(from: url)).flatMap { ($1 as? HTTPURLResponse)?.statusCode == 200 ? (i, to, $0) : nil } } } } }
+                        return await files.reduce(into: []) { if let one = $1 { $0.append(one) } }
+                    }
+                }
+            }
+            for await part in group { for (i, to, data) in part { if let font = Self.descriptor(data) { found[i] = font; try? data.write(to: to, options: .atomic) } } }
+        }
+        return found
+    }
+    static func address(_ wanted: [(name: String, styles: [String])], _ letters: String) -> URL? {
+        let safe = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+        func escaped(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: safe) ?? "" }
+        var url = URLComponents(string: "https://fonts.googleapis.com/css2")!
+        url.percentEncodedQuery = (wanted.map { name, styles in
+            // Upright before italic, light before heavy: Google insists on the order.
+            let all = Set(styles).map { (italic: $0.hasSuffix("i") ? 1 : 0, weight: Int($0.filter(\.isNumber)) ?? 400) }.sorted { ($0.italic, $0.weight) < ($1.italic, $1.weight) }
+            return "family=" + escaped(name) + (all.contains { $0.italic == 1 } ? ":ital,wght@" + all.map { "\($0.italic),\($0.weight)" }.joined(separator: ";") : ":wght@" + all.map { "\($0.weight)" }.joined(separator: ";"))
+        } + ["text=" + escaped(letters)]).joined(separator: "&")
+        return url.url
+    }
+    /// By family and style, as in "Inter|700i".
+    static func styleLinks(_ css: String) -> [String: URL] {
+        var result: [String: URL] = [:]
+        for block in css.components(separatedBy: "@font-face").dropFirst() {
+            guard let name = block.firstMatch(of: /font-family:\s*['"]([^'"]+)['"]/)?.1, let link = block.firstMatch(of: /url\((https:[^)]+)\)/)?.1, let weight = block.firstMatch(of: /font-weight:\s*(\d+)/)?.1, let url = URL(string: String(link)) else { continue }
+            let key = "\(name)|\(weight)" + (block.contains(/font-style:\s*italic/) ? "i" : "")
+            if result[key] == nil { result[key] = url }
+        }
+        return result
+    }
+
     private static func descriptor(_ data: Data) -> LoadedFont? { (CTFontManagerCreateFontDescriptorsFromData(data as CFData) as? [CTFontDescriptor])?.first.map(LoadedFont.init) }
 
     private func wait(_ key: String, _ family: GoogleFamily, _ letters: String, _ id: UUID) async throws -> Data {

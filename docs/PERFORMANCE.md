@@ -26,6 +26,21 @@
 
 The numbers for build 48 come from older notes. They were not measured again under the same load.
 
+## Finding fonts and filtering by licence
+
+31 December 2026, with 22,764 styles, on a Mac that was just as busy (load 130 to 270).
+
+| | |
+| --- | ---: |
+| Finding a font in a picture, reading the text included | 0.2 to 2.5 s |
+| Getting to know the library, once | 24 s on a Mac busy with other work. What is known by then can already be searched, and nothing is lost when the app quits |
+| The same from its cache, at every later start | 1.4 s |
+| Longest wait of the window meanwhile | 73 ms |
+| Memory before and with the finder | 200 and 237 MB, up to 380 MB while it learns |
+| Licence filter, the first time and then | 470 ms and about 80 ms |
+
+The files of the finder add about 11 MB to the app. How often it is right: [FINDER.md](FINDER.md).
+
 ## Measure again
 
 ```sh

@@ -53,15 +53,17 @@ enum DevTools {
             await Library.shared.open()
             print("open: \(ms(begun)) ms, \(memory()) MB, \(Library.shared.fonts.faces.count) styles, \(Library.shared.fonts.families.count) families, \(Library.shared.active.count) files on")
             await Browser.shared.settled()
-            if let to = env["FASTFONT_SHOTS"] { if let fonts = env["FASTFONT_DEMO"] { await readme(to, fonts) } else { await pictures(to) } }
+            if let to = env["FASTFONT_SHOTS"], env["FASTFONT_FONTBASE"] == nil { if let fonts = env["FASTFONT_DEMO"] { await readme(to, fonts) } else { await pictures(to) } }
+            if env["FASTFONT_FLOW"] == nil, env["FASTFONT_FONTBASE"] != nil { await moving(env["FASTFONT_SHOTS"]) }
             if env["FASTFONT_CLICKS"] != nil { await clicks() }
-            if env["FASTFONT_FLOW"] == "add" { await adding() } else if env["FASTFONT_FLOW"] != nil { await flow(); await clicks() }
+            if env["FASTFONT_FLOW"] == "add" { await adding() } else if env["FASTFONT_FLOW"] != nil { await flow(); await filters(); await finding(); await clicks() }
             if env["FASTFONT_UPDATE"] != nil { await update(); return }
             if env["FASTFONT_SPEED"] != nil { await speed() }
             print(failed == 0 ? "ALL GOOD" : "\(failed) FAILED"); exit(failed == 0 ? 0 : 1)
         }
         return true
     }
+    private static func ms(_ s: Double) -> String { "\(Int(s * 1000)) ms" }
     private static func ms(_ since: Date) -> Int { Int(Date().timeIntervalSince(since) * 1000) }
     private static func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
     private static func check(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print((ok ? "ok    " : "FAIL  ") + name) }
@@ -114,6 +116,75 @@ enum DevTools {
         check("dragged onto Compare", !b.compared.isEmpty)
         if lib.isFavorite(faces) { lib.toggleFavorite(faces) }
         lib.delete(collection: c); b.compared = kept; b.go(.all); await b.settled(); await wait(0.3)
+    }
+
+    private static var popover: NSWindow? { NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") } }
+    /// It once opened away from its button, with everything in it moved, because its size came too late.
+    private static func filters() async {
+        guard let main = MainWindow.shared.window else { return }
+        MainWindow.shared.showFilters(nil); _ = await until(3) { popover != nil }
+        let size = FilterPanel.size, below = main.frame.maxY - (popover?.frame.maxY ?? 0)
+        func has(_ v: NSView) -> Bool { v.className.contains("FilterPanel") && v.frame.size == size || v.subviews.contains(where: has) }
+        check("the filters open at their button", popover != nil && (20...70).contains(below)); check("with everything in its place", popover?.contentView?.superview.map(has) == true && popover!.frame.height - size.height < 40)
+        MainWindow.shared.showFilters(nil); _ = await until(3) { popover == nil }; check("and close again", popover == nil)
+    }
+
+    /// Brings everything over from FontBase. FASTFONT_FONTBASE=<a copy of its data>. The folder with the fonts is only read.
+    private static func moving(_ pictures: String?) async {
+        let lib = Library.shared, b = Browser.shared, main = MainWindow.shared.window
+        guard MoveIn.isThere(.fontBase) else { return check("a copy of FontBase's data", false) }
+        // Links as FontBase leaves them, and a file of somebody else that has to stay.
+        let links = Place.test!.appendingPathComponent("Library/Fonts/FontBase"); try? FileManager.default.createDirectory(at: links, withIntermediateDirectories: true)
+        MoveIn.start(.fontBase); guard let m = MoveIn.now.sheet else { return check("the window opens", false) }
+        await m.settled(); check("FontBase's data is read", m.setup != nil && m.problem == nil && m.canStart)
+        guard let s = m.setup else { return }
+        for f in s.active.prefix(3) { if let p = f.path { try? FileManager.default.createSymbolicLink(atPath: links.appendingPathComponent(f.name + "." + (p as NSString).pathExtension.lowercased()).path, withDestinationPath: p) } }
+        try? Data("mine".utf8).write(to: links.appendingPathComponent("mine.otf"))
+        let before = lib.document, root = s.root!
+        let had = Set((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? [])
+        if let pictures { m.takesLook = true; await wait(1); save(main?.attachedSheet, pictures, "import-offer") }
+        m.takesLook = false
+        let t = Date(); m.go()
+        if let pictures { await wait(0.6); save(main?.attachedSheet, pictures, "import-meanwhile") }
+        await m.settled(); let r = m.result
+        print("moved in: \(ms(t)) ms, \(s.files) files, \(r.on) of \(s.active.count) on, \(r.refused) refused, \(r.groups) of \(s.groups.count) collections, \(r.missing.count) missing, \(lib.fonts.faces.count) styles, \(memory()) MB, problem \(m.problem ?? "none")")
+        check("everything comes over", m.step == .done && r.on > 0 && r.refused == 0 && r.on + r.missing.count >= s.active.count - 5)
+        check("the folder is in the library once", lib.document.sources.filter { $0.rootURL.standardizedFileURL.path == root.path }.count == 1)
+        check("its collections are there", s.groups.allSatisfy { g in lib.document.collections.contains { $0.name == g.name } })
+        check("its links are gone, other files aren't", ((try? FileManager.default.contentsOfDirectory(atPath: links.path)) ?? []) == ["mine.otf"])
+        check("its folder is as it was", Set((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []) == had)
+        check("a copy of the library before", ((try? FileManager.default.contentsOfDirectory(atPath: Place.data.path)) ?? []).contains { $0.hasPrefix("before-fontBase-") })
+        if let pictures { await wait(0.8); save(main?.attachedSheet, pictures, "import-done"); save(main, pictures, "import-behind") }
+        m.close(); await wait(0.6)
+        let after = lib.document
+        MoveIn.start(.fontBase); if let again = MoveIn.now.sheet { await again.settled(); again.takesLook = false; again.go(); await again.settled(); check("a second time changes nothing", lib.document.collections == after.collections && lib.document.claims == after.claims && lib.document.sources.count == after.sources.count); again.close() }
+        lib.undo.undo(); await lib.switched(); await b.settled()
+        check("and all of it can be undone in one step", lib.document.collections == before.collections && lib.document.sources.map(\.id) == before.sources.map(\.id) && lib.document.claims == before.claims)
+    }
+
+    /// A picture with text, the licence filter, and the colours of the window with the details.
+    private static func finding() async {
+        let b = Browser.shared, f = FontFinder.shared
+        let picture = NSImage(size: NSSize(width: 900, height: 300), flipped: false) { r in
+            NSColor(red: 0.95, green: 0.9, blue: 0.8, alpha: 1).setFill(); r.fill()
+            NSAttributedString(string: "Gallery Nights", attributes: [.font: NSFont(name: "Georgia-Bold", size: 96)!, .foregroundColor: NSColor(red: 0.3, green: 0.1, blue: 0.2, alpha: 1)]).draw(at: NSPoint(x: 60, y: 90)); return true
+        }
+        b.go(.finder); f.take(picture); await f.settled()
+        check("finder: reads the text", f.text == "Gallery Nights"); check("finder: Georgia is found and sure (\(ms(f.took)), \(f.found.map { ($0.own.prefix(2) + $0.google.prefix(2) + $0.elsewhere.prefix(1)).map { "\(FinderRow.name($0.font)) \(($0.distance * 100).rounded() / 100)" }.joined(separator: ", ") } ?? "nothing"))", f.isSure && f.best.first.map { FinderRow.name($0.font) } == "Georgia")
+        check("finder: it can be opened from there", f.best.first.flatMap { f.item($0.font) } != nil)
+        // A clipboard of its own, so that the real one stays as it is.
+        let board = NSPasteboard(name: .init("ch.fastfont.check.picture")); board.clearContents(); board.writeObjects([picture]); f.clear()
+        let took = PictureSource.paste(board); await f.settled(); check("finder: a pasted picture works too", took && f.isSure && f.text == "Gallery Nights"); board.releaseGlobally()
+        f.text = "Gallery Night"; await wait(0.6); await f.settled(); check("finder: with a corrected text too", f.found != nil)
+        f.clear(); f.take(NSImage(size: NSSize(width: 200, height: 200), flipped: false) { r in NSColor.white.setFill(); r.fill(); return true }); await f.settled()
+        check("finder: a picture without text finds nothing", f.picture != nil && f.lines.isEmpty && f.best.isEmpty); f.clear()
+        b.go(.all); await b.settled(); let all = b.items.count
+        b.criteria.licences = [.own]; await b.settled(); let own = b.items.count; b.criteria.licences = Set(FontLicence.allCases); await b.settled()
+        check("licences: \(own) of \(all) with own terms, and all together again", own > 0 && own <= all && b.items.count == all); b.clearFilters(); await b.settled()
+        if let item = b.items.first { let d = DetailsWindow.show(item); Stage.details.wear(Colours.all[3]); await wait(0.4)
+            check("colours: the whole window wears them", Colours.number(Color(nsColor: d.window.backgroundColor)) == Colours.all[3].ground); check("colours: the main window doesn't", MainWindow.shared.window?.backgroundColor != d.window.backgroundColor)
+            Stage.details.wear(nil); d.window.close() }
+        check("colours: every one can be read", Colours.all.allSatisfy { $0.contrast >= 4.5 })
     }
 
     /// Fonts nobody has yet: the system's, with a few bytes more.
@@ -223,6 +294,10 @@ enum DevTools {
                 Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 200, height: 30), .trailing, true, AnyView(PlaceCard(place: place, title: title, symbol: symbol)))
                 await at(l + "card-" + name, Tips.shared.window, 1.2) {}
             }
+            if only == nil || only!.contains(l + "filters") {
+                b.go(.all); b.criteria.licences = [.open, .none]; await b.settled()
+                Tips.shared.show(UUID(), NSRect(x: 500, y: 700, width: 30, height: 30), .bottom, true, AnyView(FilterPanel(close: {}))); await at(l + "filters", Tips.shared.window, 1) {}; Tips.shared.hide(); await wait(0.3); save(main, to, l + "filters-behind"); b.clearFilters()
+            }
             if only == nil || only!.contains(l + "tip") { Tips.shared.show(UUID(), NSRect(x: 200, y: 700, width: 30, height: 30), .bottom, false, AnyView(TipWord(text: Text("Styles, glyphs, features and license"), keys: "↩"))); await at(l + "tip", Tips.shared.window, 0.6) {}; Tips.shared.hide() }
             if only == nil || only!.contains(l + "welcome") { Screens.shared.show(.welcome); let w = NSApp.windows.last { $0.title == "FastFont" && $0 !== main }; w?.level = main!.level; w?.orderFrontRegardless(); await at(l + "welcome", w, 1.2) {}; w?.close() }
             await at(l + "compare-scrolled") { p.mode = .grid; b.compared = []; b.compare(Array(Library.shared.fonts.families.prefix(60).filter { $0.styles.count > 2 }.prefix(9).map { $0.styles[0].copies[0] })); await b.settled(); await wait(0.8); func all(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(all) }; if let s = main?.contentView.map(all)?.max(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }) { s.contentView.scroll(to: NSPoint(x: 0, y: 150)); s.reflectScrolledClipView(s.contentView) } }; b.compared = []
@@ -239,6 +314,22 @@ enum DevTools {
             await at(l + "google-downloads", nil, 2) { b.go(Browser.googlePlace); b.google.downloaded = true }; b.google.downloaded = false
             await at(l + "google-list", nil, 1.5) { p.mode = .list }
             await at(l + "compare") { p.mode = .grid; b.compared = []; b.compare(Array(Library.shared.fonts.families.prefix(40).filter { $0.styles.count > 2 }.prefix(4).map { $0.styles[0].copies[0] })) }
+            // FASTFONT_PICTURES=<folder>: pictures with text, for the page that finds fonts.
+            if only == nil || only!.contains(where: { $0.hasPrefix(l + "finder") }) {
+                let f = FontFinder.shared; f.clear()
+                await at(l + "finder", nil, 1.2) { b.go(.finder) }
+                for file in (try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: env["FASTFONT_PICTURES"] ?? "/dev/null"), includingPropertiesForKeys: nil).sorted { $0.path < $1.path }) ?? [] where FontFinder.isPicture(file) {
+                    let name = l + "finder-" + file.deletingPathExtension().lastPathComponent
+                    await at(name, nil, 1.2) { f.take(file); await f.settled() }
+                    print("\(name): \(ms(f.took)) “\(f.text)” \((f.best.map { "\(FinderRow.name($0.font)) \(($0.distance * 100).rounded() / 100)" }).joined(separator: ", "))")
+                    await at(name + "-over", nil, 0.8) { f.lay(f.best.first?.font ?? f.found?.google.first?.font) }
+                    await at(name + "-scrolled", nil, 0.8) { f.lay(nil); func all(_ v: NSView) -> [NSScrollView] { ((v as? NSScrollView).map { [$0] } ?? []) + v.subviews.flatMap(all) }; for s in main?.contentView.map(all) ?? [] where s.frame.width > 300 { s.contentView.scroll(to: NSPoint(x: 0, y: 40)); s.reflectScrolledClipView(s.contentView) } }
+                    await at(name + "-small", nil, 1) { main?.setContentSize(NSSize(width: 760, height: 700)) }; main?.setContentSize(NSSize(width: 1180, height: 760))
+                }
+                f.clear()
+            }
+            for c in Colours.all where only == nil || only!.contains(l + "colours") { b.compared = []; b.compare(Array(Library.shared.fonts.families.prefix(40).filter { $0.styles.count > 2 }.prefix(4).map { $0.styles[0].copies[0] })); Stage.compare.wear(c); await b.settled(); await wait(0.7); save(main, to, l + "colours-" + c.id) }
+            Stage.compare.wear(nil)
             await at(l + "compare-empty") { b.compared = [] }
             await at(l + "duplicates") { b.go(.duplicates); b.selection = b.items.first.map { [$0.id] } ?? [] }
             if let c = Library.shared.document.collections.first { await at(l + "collection") { b.go(.collection(c.id)) } }
@@ -263,6 +354,9 @@ enum DevTools {
             if let item = b.items.first(where: { $0.faces.count > 5 && $0.faces.contains { $0.isVariable } }) ?? b.items.first(where: { $0.faces.count > 3 }) {
                 let d = DetailsWindow.show(item)
                 for (tab, name) in [(Details.Tab.styles, "styles"), (.info, "info"), (.text, "text"), (.glyphs, "glyphs"), (.features, "features"), (.license, "license")] { await at(l + "details-" + name, d.window, 1.2) { d.details.tab = tab } }
+                for c in Colours.all where only == nil || only!.contains(l + "details-colours") { Stage.details.wear(c); d.details.tab = c.id == "sky" ? .styles : c.id == "mint" ? .glyphs : c.id == "sage" ? .info : .text; await wait(1); save(d.window, to, l + "details-colours-" + c.id) }
+                if only == nil || only!.contains(l + "colours-panel") { Stage.details.wear(Colours.all[1]); let w = NSWindow(contentViewController: NSHostingController(rootView: ColoursPanel(stage: .details))); w.isReleasedWhenClosed = false; w.level = main!.level; w.orderFrontRegardless(); await at(l + "colours-panel", w, 0.8) {}; w.close() }
+                Stage.details.wear(nil)
                 d.window.close()
             }
             if let f = GoogleFonts.shared.families.first(where: { !GoogleFonts.shared.has($0) }) { let d = DetailsWindow.show(.google(f)); await at(l + "details-google", d.window, 0.2) {}; _ = await until(15) { !d.details.faces.isEmpty }; await at(l + "details-trial", d.window, 1.5) {}; await at(l + "details-trial-text", d.window, 1.5) { d.details.tab = .text }; d.window.close() }
@@ -280,10 +374,7 @@ enum DevTools {
             b.selection = Set(b.items.prefix(1).map(\.id)); QuickLook.show(nil); QuickLook.panel?.level = main!.level; QuickLook.panel?.hidesOnDeactivate = false; QuickLook.panel?.orderFrontRegardless()
             await at(l + "quicklook", QuickLook.panel, 0.8) {}
             QuickLook.close()
-            let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 560), styleMask: [.titled], backing: .buffered, defer: false)
-            b.criteria.formats = ["OTF"]; panel.contentView = NSHostingView(rootView: FilterPanel {}); panel.level = main!.level; panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false; panel.orderFrontRegardless()
-            await at(l + "filterpanel", panel, 0.6) {}
-            panel.close(); b.clearFilters()
+            if only == nil || only!.contains(l + "filterpanel") { b.criteria.formats = ["OTF"]; MainWindow.shared.showFilters(nil); await at(l + "filterpanel", popover, 0.8) {}; MainWindow.shared.showFilters(nil); b.clearFilters(); await wait(0.5) }
         }
     }
 
@@ -581,6 +672,14 @@ enum DevTools {
             await measured("size slider") { for i in 0..<40 { Prefs.shared.size = 24 + Double(i); await wait(0.016) } }
             Prefs.shared.size = 32
         }
+        await measured("licences, first time") { b.go(.all); b.criteria.licences = [.open]; await b.settled() }; print("      \(b.items.count) families")
+        for l in FontLicence.allCases { await measured("licence \(l.rawValue)") { b.criteria.licences = [l]; await b.settled() }; print("      \(b.items.count) families") }
+        b.clearFilters(); await b.settled()
+        print("memory before the finder: \(memory()) MB")
+        await measured("finder gets to know the library") { b.go(.finder); await wait(0.5); await FontFinder.shared.settled() }
+        print("memory with the finder: \(memory()) MB")
+        for file in (try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: env["FASTFONT_PICTURES"] ?? "/dev/null"), includingPropertiesForKeys: nil)) ?? [] where FontFinder.isPicture(file) { await measured("finder, \(file.lastPathComponent)") { FontFinder.shared.take(file); await FontFinder.shared.settled() }; print("      \(FontFinder.shared.best.map { FinderRow.name($0.font) })") }
+        FontFinder.shared.clear(); b.go(.all); await b.settled(); await wait(1)
         running = false
         print("memory: \(memory()) MB")
         var use = rusage(); getrusage(RUSAGE_SELF, &use); let before = Double(use.ru_utime.tv_sec + use.ru_stime.tv_sec) + Double(use.ru_utime.tv_usec + use.ru_stime.tv_usec) / 1e6

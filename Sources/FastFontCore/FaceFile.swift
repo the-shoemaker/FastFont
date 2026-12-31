@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// The library's fonts in one compact file: every text once, then a short record for each style.
 /// It is mapped, not loaded, so licences and descriptions take no memory until somebody looks at them.
@@ -6,6 +7,9 @@ final class FaceFile: Sendable {
     static let magic: UInt32 = 0x46_46_4C_33 // "FFL3"
     private let data: Data
     private let count: Int, pool: Int, offsets: Int, records: Int, faceCount: Int
+
+    /// Thousands of styles share the same few licences, so each is read once.
+    private let licences = Mutex<[UInt64: FontLicence?]>([:])
 
     enum Problem: Error { case unreadable }
 
@@ -33,6 +37,22 @@ final class FaceFile: Sendable {
             if index != .max { texts[keyPath: field] = string(index) }
         }
         return texts
+    }
+
+    func licence(_ at: Int) -> FontLicence? {
+        func index(_ field: WritableKeyPath<FontTexts, String?> & Sendable) -> UInt32 { let i = at + FontTexts.fields.firstIndex { $0 == field }! * 4; return i + 4 <= data.count ? data.load(i) : .max }
+        func words(_ i: UInt32) -> String? { i == .max ? nil : string(i) }
+        func once(_ key: UInt64, _ read: () -> FontLicence?) -> FontLicence? {
+            if let known = licences.withLock({ $0[key] }) { return known }
+            let new = read(); licences.withLock { $0[key] = .some(new) }
+            return new
+        }
+        let text = index(\.license), link = index(\.licenseURL), rights = index(\.copyright)
+        let said = text == .max && link == .max ? nil : once(UInt64(text) << 32 | UInt64(link)) { FontLicence.read(words(text), link: words(link)) }
+        if let said, said != .own { return said }
+        // Some only name their licence in the copyright.
+        let more = rights == .max ? nil : once(UInt64(rights) | 1 << 63) { FontLicence.read(nil, link: nil, copyright: words(rights)) }
+        return more == .open ? .open : said ?? more
     }
 
     func faces() throws -> [FontFace] {

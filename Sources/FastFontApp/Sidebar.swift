@@ -43,7 +43,7 @@ struct Sidebar: View {
         if places[.issues]?.all ?? 0 > 0 || browser.place == .issues { rows.append(Row(place: .issues, title: String(localized: "Problems"), symbol: "exclamationmark.triangle")) }
         return rows
     }
-    private let more = [Row(place: Browser.googlePlace, title: "Google Fonts", symbol: "globe"), Row(place: .playground, title: String(localized: "Compare"), symbol: "rectangle.split.1x2")]
+    private let more = [Row(place: Browser.googlePlace, title: "Google Fonts", symbol: "globe"), Row(place: .finder, title: String(localized: "Find a Font"), symbol: "text.viewfinder"), Row(place: .playground, title: String(localized: "Compare"), symbol: "rectangle.split.1x2")]
     private var folders: [Row] {
         var rows: [Row] = []
         for s in library.document.sources where !library.isGoogle(s) {
@@ -97,7 +97,7 @@ struct Sidebar: View {
             .onKeyPress(.leftArrow) { fold(false) }.onKeyPress(.rightArrow) { fold(true) }
             SidebarFoot().zIndex(1)
         }
-        .background { SidebarMaterial().ignoresSafeArea() }
+        .background { ZStack { SidebarMaterial(); if let c = Stage.worn { c.paper; Color.primary.opacity(0.045) } }.ignoresSafeArea() }
         .modifier(TakesFiles(shows: false))
         .accessibilityLabel("Sidebar")
     }
@@ -215,29 +215,40 @@ struct TakesFiles: ViewModifier {
         content
             .overlay {
                 if shows, isTarget {
-                    VStack(spacing: 10) { Image(systemName: "plus.circle.fill").font(.system(size: 34)); Text("Drop to add fonts").font(.title3.bold()) }
+                    VStack(spacing: 10) { Image(systemName: Browser.shared.place == .finder ? "text.viewfinder" : "plus.circle.fill").font(.system(size: 34)); Text(Browser.shared.place == .finder ? "Drop to find the font" : "Drop to add fonts").font(.title3.bold()) }
                         .frame(maxWidth: .infinity, maxHeight: .infinity).background(.regularMaterial).ignoresSafeArea().allowsHitTesting(false).transition(.opacity)
                 }
             }
             .animation(still ? nil : .easeOut(duration: 0.15), value: isTarget)
-            .onDrop(of: [.fileURL], delegate: FileDrop(isTarget: $isTarget) { AddFonts.start($0) })
+            .onDrop(of: [.fileURL, .image], delegate: FileDrop(isTarget: $isTarget, takesPictures: true) { FileDrop.take($0) })
             .sheet(isPresented: Binding { shows && AddFonts.now.sheet != nil } set: { if !$0 { AddFonts.now.sheet?.cancel() } }) { if let add = AddFonts.now.sheet { AddFontsSheet(add: add) } }
     }
 }
 /// Only takes what comes from outside. FastFont's own fonts are files as well, but they are in the library already.
-private struct FileDrop: DropDelegate {
+struct FileDrop: DropDelegate {
     @Binding var isTarget: Bool
+    /// Also a picture straight out of a website or another app.
+    var takesPictures = false
     let use: @MainActor ([URL]) -> Void
-    func validateDrop(info: DropInfo) -> Bool { FontListCoordinator.dragged.isEmpty && info.hasItemsConforming(to: [.fileURL]) }
+    func validateDrop(info: DropInfo) -> Bool { FontListCoordinator.dragged.isEmpty && info.hasItemsConforming(to: takesPictures ? [.fileURL, .image] : [.fileURL]) }
     func dropEntered(info: DropInfo) { isTarget = validateDrop(info: info) }
     func dropExited(info: DropInfo) { isTarget = false }
     func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: validateDrop(info: info) ? .copy : .cancel) }
     func performDrop(info: DropInfo) -> Bool {
         isTarget = false
         let files = info.itemProviders(for: [.fileURL])
-        guard validateDrop(info: info), !files.isEmpty else { return false }
+        guard validateDrop(info: info) else { return false }
+        if files.isEmpty {
+            guard takesPictures, let picture = info.itemProviders(for: [.image]).first else { return false }
+            _ = picture.loadDataRepresentation(for: .image) { data, _ in Task { @MainActor in if let image = data.flatMap(NSImage.init(data:)) { FontFinder.shared.take(image) } } }
+            return true
+        }
         Task { use(await AddFonts.urls(files)) }
         return true
+    }
+    /// A picture shows a font, everything else has some in it.
+    @MainActor static func take(_ urls: [URL]) {
+        if !urls.isEmpty, urls.allSatisfy(FontFinder.isPicture) { FontFinder.shared.take(urls[0]) } else { AddFonts.start(urls) }
     }
 }
 
@@ -260,6 +271,7 @@ private struct TakesFonts: ViewModifier {
                 }
                 return true
             }
+        case .finder: content.onDrop(of: [.fileURL, .image], delegate: FileDrop(isTarget: $isTarget, takesPictures: true) { FileDrop.take($0) })
         default:
             if let spot { content.onDrop(of: [.fileURL], delegate: FileDrop(isTarget: $isTarget) { AddFonts.start($0, into: spot) }) } else { content }
         }
@@ -319,6 +331,11 @@ struct PlaceMenu: View {
                 Divider()
                 Button("Remove Unused Downloads", systemImage: "trash") { GoogleFonts.shared.remove(GoogleFonts.shared.unused) }.disabled(GoogleFonts.shared.unused.isEmpty)
             }
+        case .finder:
+            Button("Choose Picture…", systemImage: "photo") { PictureSource.choose() }
+            Button("Part of the Screen", systemImage: "rectangle.dashed") { PictureSource.screen() }
+            Button("Camera", systemImage: "camera") { AppMenu.shared.cameraPicture(nil) }
+            Button("Paste", systemImage: "doc.on.clipboard") { PictureSource.paste() }.disabled(!PictureSource.canPaste)
         case .playground: Button("Remove All", systemImage: "xmark") { Browser.shared.compared = [] }.disabled(Browser.shared.compared.isEmpty)
         default: EmptyView()
         }

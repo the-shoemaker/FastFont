@@ -44,7 +44,7 @@ final class DetailsWindow: NSObject, NSWindowDelegate {
         window = MainWindow.kind.init(contentRect: NSRect(x: 0, y: 0, width: 860, height: 640), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         super.init()
         window.title = item.name; window.titleVisibility = .hidden; window.titlebarAppearsTransparent = true; window.isReleasedWhenClosed = false; window.tabbingMode = .disallowed
-        let host = NSHostingView(rootView: DetailsPage(details: details).frame(minWidth: 620, maxWidth: .infinity, minHeight: 420, maxHeight: .infinity))
+        let host = NSHostingView(rootView: DetailsPage(details: details).frame(minWidth: 620, maxWidth: .infinity, minHeight: 420, maxHeight: .infinity).modifier(InColours { [weak window] in window }))
         host.sizingOptions = [.minSize, .maxSize]
         window.contentView = host
         if Place.test != nil || !window.setFrameUsingName("details") { window.setContentSize(NSSize(width: 860, height: 640)); window.center() }
@@ -82,8 +82,15 @@ final class Details {
     var face: FontFace? { let all = faces; return all.first { $0.styleKey == chosen } ?? all.sorted { abs($0.weight - 400) < abs($1.weight - 400) }.first { !$0.traits.contains(.italic) } ?? all.first }
 }
 
+/// The whole window in the colours that were chosen for trying out fonts.
+private struct InColours: ViewModifier {
+    let window: () -> NSWindow?
+    func body(content: Content) -> some View { content.modifier(WearsColours(colours: Stage.details.chosen, window: window)) }
+}
+
 struct DetailsPage: View {
     @Bindable var details: Details
+    @Environment(\.ground) private var ground
     private var library: Library { .shared }
 
     var body: some View {
@@ -92,10 +99,10 @@ struct DetailsPage: View {
             head(faces).padding(.horizontal, 24).padding(.top, 38).padding(.bottom, 14)
             if faces.isEmpty { absent } else {
                 if details.isTrial, case .google(let f) = details.item { TrialNote(family: f).padding(.horizontal, 24).padding(.bottom, 14) }
-                Picker("Page", selection: $details.tab) {
+                HStack(spacing: 12) { Picker("Page", selection: $details.tab) {
                     Text("Styles").tag(Details.Tab.styles); Text("Information").tag(Details.Tab.info); Text("Try It").tag(Details.Tab.text); Text("Glyphs").tag(Details.Tab.glyphs); Text("Features").tag(Details.Tab.features); Text("License").tag(Details.Tab.license)
                 }
-                .pickerStyle(.segmented).labelsHidden().fixedSize().padding(.horizontal, 24).padding(.bottom, 12)
+                .pickerStyle(.segmented).labelsHidden().fixedSize(); Spacer(minLength: 0); ColoursButton(stage: .details) }.padding(.horizontal, 24).padding(.bottom, 12)
                 Divider()
                 Group {
                     switch details.tab {
@@ -112,7 +119,7 @@ struct DetailsPage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .ignoresSafeArea()
-        .background { Color(nsColor: .windowBackgroundColor).ignoresSafeArea() }
+        .background { ground.ignoresSafeArea() }
         .background { Button("") { details.window?.performClose(nil) }.keyboardShortcut(.cancelAction).buttonStyle(.plain).opacity(0).accessibilityHidden(true) }
     }
 
@@ -290,6 +297,7 @@ private struct TryTab: View {
 private struct TryText: NSViewRepresentable {
     @Binding var text: String
     let font: NSFont
+    @Environment(\.ink) private var ink
     final class Coordinator: NSObject, NSTextViewDelegate {
         var text: Binding<String>
         init(_ t: Binding<String>) { text = t }
@@ -309,6 +317,7 @@ private struct TryText: NSViewRepresentable {
         context.coordinator.text = $text
         if v.string != text { v.string = text }
         if v.font != font { v.font = font }
+        if v.textColor != ink { v.textColor = ink; v.insertionPointColor = ink; v.selectedTextAttributes = ink == .labelColor ? [.backgroundColor: NSColor.selectedTextBackgroundColor] : [.backgroundColor: ink.withAlphaComponent(0.22)] }
     }
 }
 
@@ -399,6 +408,7 @@ private struct GlyphsTab: View {
 private struct GlyphGrid: NSViewRepresentable {
     let map: GlyphMap, glyphs: [CGGlyph], size: Double
     @Binding var picked: CGGlyph?
+    @Environment(\.ink) private var ink
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSScrollView(), view = Board()
         view.autoresizingMask = [.width]; scroll.documentView = view; scroll.hasVerticalScroller = true; scroll.drawsBackground = false; scroll.contentView.drawsBackground = false
@@ -408,11 +418,13 @@ private struct GlyphGrid: NSViewRepresentable {
         let v = scroll.documentView as! Board, binding = $picked
         v.pick = { binding.wrappedValue = $0 }
         v.set(map, glyphs, size, picked)
+        v.ink = ink
     }
 
     final class Board: NSView {
         private var map: GlyphMap?, glyphs: [CGGlyph] = [], size = 38.0, picked: CGGlyph?
         var pick: ((CGGlyph?) -> Void)?
+        var ink = NSColor.labelColor { didSet { if ink != oldValue { needsDisplay = true } } }
         override var isFlipped: Bool { true }
         override var acceptsFirstResponder: Bool { true }
         func set(_ map: GlyphMap, _ glyphs: [CGGlyph], _ size: Double, _ picked: CGGlyph?) {
@@ -439,12 +451,12 @@ private struct GlyphGrid: NSViewRepresentable {
             let up = CTFontGetAscent(font), down = CTFontGetDescent(font)
             for i in first..<last {
                 var g = glyphs[i], r = rect(i).insetBy(dx: 3, dy: 3), way = CGSize.zero
-                if g == picked { NSColor.labelColor.withAlphaComponent(0.12).setFill(); NSBezierPath(roundedRect: r, xRadius: 9, yRadius: 9).fill() }
+                if g == picked { ink.withAlphaComponent(0.12).setFill(); NSBezierPath(roundedRect: r, xRadius: 9, yRadius: 9).fill() }
                 CTFontGetAdvancesForGlyphs(font, .horizontal, &g, &way, 1)
                 r = r.insetBy(dx: 2, dy: 2)
                 c.saveGState(); c.clip(to: r); c.textMatrix = .identity
                 c.translateBy(x: r.midX - way.width / 2, y: r.midY + (up - down) / 2); c.scaleBy(x: 1, y: -1)
-                c.setFillColor(NSColor.labelColor.cgColor)
+                c.setFillColor(ink.cgColor)
                 var at = CGPoint.zero
                 CTFontDrawGlyphs(font, &g, &at, 1, c)
                 c.restoreGState()
@@ -503,10 +515,11 @@ private struct LicenseTab: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if let found {
+                if let found, let f = details.face {
+                    LicenceFact(face: f, width: 0)
                     if let url = found.url { HStack(spacing: 10) { Text(verbatim: url.lastPathComponent).font(.system(size: 14, weight: .semibold)); Button("Open") { NSWorkspace.shared.open(url) }.controlSize(.small); Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }.controlSize(.small) } } else { Text("From the font file").font(.system(size: 14, weight: .semibold)) }
                     Text(verbatim: found.text).font(.system(size: 12)).textSelection(.enabled).frame(maxWidth: 640, alignment: .leading)
-                } else if isReady { Text("No license found").font(.system(size: 14, weight: .semibold)); Text("There is no license file beside the font and none in the font itself. Ask whoever you got it from what you may use it for.").foregroundStyle(.secondary) }
+                } else if isReady { Text("No license found").font(.system(size: 14, weight: .semibold)); Text("There is no license file beside the font and none in the font itself. Ask whoever you got it from what you may use it for.").foregroundStyle(.secondary); if let f = details.face { Button("Search the Web") { LicenceFact.search(f) } } }
             }
             .padding(24).frame(maxWidth: .infinity, alignment: .topLeading)
         }

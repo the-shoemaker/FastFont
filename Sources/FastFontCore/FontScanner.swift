@@ -93,6 +93,9 @@ public enum FontScanner {
         return result
     }
 
+    /// Everything in a folder, once and without remembering it.
+    public static func all(in source: FontSource) -> [FontFace] { look(source, [], true, nil).faces }
+
     /// One file on its own, that isn't in a folder of the library.
     static func read(_ url: URL, relative: String, source: UUID) -> [FontFace] {
         let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])

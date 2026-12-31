@@ -4,7 +4,7 @@ import SwiftUI
 
 @main
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, @preconcurrency NSServicesMenuRequestor {
     static let shared = AppDelegate()
     static func main() {
         let app = NSApplication.shared
@@ -44,9 +44,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainWindow.shared.show()
         Task {
             while !Library.shared.isLoaded { try? await Task.sleep(for: .milliseconds(50)) }
-            AddFonts.start(urls)
+            FileDrop.take(urls)
         }
     }
+    /// Edit, Paste on the page that finds fonts. Whoever is typing gets it first.
+    @objc func paste(_ sender: Any?) { PictureSource.paste() }
+    func validateMenuItem(_ i: NSMenuItem) -> Bool { i.action != #selector(paste(_:)) || Browser.shared.place == .finder && PictureSource.canPaste }
+    /// Take a photo with an iPhone, from the system's own menu for it.
+    @objc func validRequestor(forSendType send: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?) -> Any? {
+        returnType.map { NSImage.imageTypes.contains($0.rawValue) } == true ? self : nil
+    }
+    func readSelection(from board: NSPasteboard) -> Bool { MainWindow.shared.show(); return PictureSource.paste(board) }
+    func writeSelection(to board: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool { false }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard Library.shared.isLoaded else { return .terminateNow }
         Task { await Library.shared.finish(); Trials.clear(); AddFonts.clear(); NSApp.reply(toApplicationShouldTerminate: true) }
@@ -97,7 +106,15 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
             own(m, String(localized: "Add Fonts…"), #selector(addFonts(_:)), "o", .command, "plus")
             own(m, String(localized: "Add Folder…"), #selector(addFolder(_:)), "o", [.command, .shift], "folder.badge.plus")
             own(m, String(localized: "New Collection…"), #selector(newCollection(_:)), "n", [.command, .option], "rectangle.stack.badge.plus")
+            for app in MoveIn.App.allCases where MoveIn.isThere(app) { let i = MenuAction(String(localized: "Import from \(app.name)…"), on: false) { MoveIn.start(app) }; i.image = NSImage(systemSymbolName: "square.and.arrow.down.on.square", accessibilityDescription: nil); m.addItem(i) }
             own(m, String(localized: "Save as Smart Filter…"), #selector(newFilter(_:)), "", .command, "line.3.horizontal.decrease.circle")
+            m.addItem(.separator())
+            let picture = NSMenuItem(title: String(localized: "Find a Font in a Picture"), action: nil, keyEquivalent: ""), ways = NSMenu(title: picture.title)
+            own(ways, String(localized: "Choose Picture…"), #selector(choosePicture(_:)), "p", [.command, .shift], "photo"); own(ways, String(localized: "Part of the Screen"), #selector(screenPicture(_:)), "4", [.command, .option], "rectangle.dashed")
+            own(ways, String(localized: "Camera"), #selector(cameraPicture(_:)), "", .command, "camera"); own(ways, String(localized: "Paste Picture"), #selector(pastePicture(_:)), "v", [.command, .shift], "doc.on.clipboard")
+            // macOS fills this one with the iPhones and iPads that are near.
+            let phone = NSMenuItem(title: String(localized: "Import from iPhone"), action: nil, keyEquivalent: ""); phone.identifier = NSMenuItem.importFromDeviceIdentifier; ways.addItem(phone)
+            picture.image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: nil); picture.submenu = ways; m.addItem(picture)
             m.addItem(.separator())
             own(m, String(localized: "Look for Changes"), #selector(scan(_:)), "r", [.command, .shift], "arrow.clockwise")
             own(m, String(localized: "Export Library…"), #selector(export(_:)), "e", [.command, .shift], "square.and.arrow.up")
@@ -155,6 +172,10 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
     @objc func settings(_ s: Any?) { AppSettings.show() }
     @objc func addFonts(_ s: Any?) { AddFonts.choose() }
     @objc func addFolder(_ s: Any?) { Self.addFolder() }
+    @objc func choosePicture(_ s: Any?) { PictureSource.choose() }
+    @objc func screenPicture(_ s: Any?) { PictureSource.screen() }
+    @objc func cameraPicture(_ s: Any?) { MainWindow.shared.show(); browser.go(.finder); CameraSheet.isOpen.wrappedValue = true }
+    @objc func pastePicture(_ s: Any?) { MainWindow.shared.show(); PictureSource.paste() }
     @objc func newCollection(_ s: Any?) { let b = browser; if b.selection.isEmpty { NameSheet.newCollection() } else { b.with(b.selected) { NameSheet.newCollection(with: Set($0.map(\.id))) } } }
     @objc func newFilter(_ s: Any?) { NameSheet.newFilter(browser.wanted) }
     @objc func scan(_ s: Any?) { Task { await library.scanAll() } }
@@ -177,13 +198,13 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
     @objc func reveal(_ s: Any?) { library.reveal(browser.selectedFaces) }
     @objc func copyPath(_ s: Any?) { library.copyPath(browser.selectedFaces) }
     @objc func copyFiles(_ s: Any?) { library.copyFiles(browser.selectedFaces) }
-    private var downloads: Set<String> { browser.place == .playground ? [] : Set(browser.selectedFaces.compactMap(GoogleFonts.download)) }
+    private var downloads: Set<String> { !browser.hasList ? [] : Set(browser.selectedFaces.compactMap(GoogleFonts.download)) }
     @objc func removeDownload(_ s: Any?) { GoogleFonts.shared.remove(downloads) }
     @objc func mainWindow(_ s: Any?) { MainWindow.shared.show() }
     @objc func help(_ s: Any?) { if let url = About.app.support { NSWorkspace.shared.open(url) } }
 
     func validateMenuItem(_ i: NSMenuItem) -> Bool {
-        let p = Prefs.shared, hasList = browser.place != .playground
+        let p = Prefs.shared, hasList = browser.hasList
         switch i.action {
         case #selector(undo(_:)):
             if let t = typing { i.title = String(localized: "Undo"); return t.canUndo }
@@ -202,7 +223,7 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
     }
     func validateToolbarItem(_ i: NSToolbarItem) -> Bool { can(i.action) }
     private func can(_ action: Selector?) -> Bool {
-        let chosen = browser.place == .playground ? 0 : browser.selection.count
+        let chosen = browser.hasList ? browser.selection.count : 0
         switch action {
         case #selector(activate(_:)), #selector(compare(_:)), #selector(favorite(_:)), #selector(toggleFonts(_:)), #selector(quickLook(_:)): return chosen > 0
         case #selector(deactivate(_:)), #selector(reveal(_:)), #selector(copyPath(_:)), #selector(copyFiles(_:)): return chosen > 0 && !browser.selectedFaces.isEmpty
@@ -210,8 +231,9 @@ final class AppMenu: NSObject, NSMenuItemValidation, NSToolbarItemValidation {
         case #selector(removeDownload(_:)): return chosen > 0 && GoogleFonts.shared.busy.isEmpty && !downloads.isEmpty
         case #selector(scan(_:)): return !library.document.sources.isEmpty && library.scanning.isEmpty
         case #selector(newFilter(_:)): return !browser.isGoogle && browser.wanted != SmartFilterCriteria()
-        case #selector(filters(_:)): return !browser.isGoogle && browser.place != .playground
-        case #selector(toggleInspector(_:)): return browser.place != .playground
+        case #selector(filters(_:)): return !browser.isGoogle && browser.hasList
+        case #selector(toggleInspector(_:)): return browser.hasList
+        case #selector(pastePicture(_:)): return PictureSource.canPaste
         default: return true
         }
     }

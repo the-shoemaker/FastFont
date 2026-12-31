@@ -1,0 +1,2376 @@
+210 Cheoeumcheoreom Regular	A
+210 Computersetak Regular	A
+210 Eorinai Light	A
+210 Everybody Regular	A
+210 Hayanbaram Regular	A
+210 Jamak Regular	A
+210 Mamablock Regular	A
+210 Manyeosoop Regular	A
+210 Ohneuleun Bold	A
+210 Ssanai Regular	A
+210 Timeline Regular	A
+210 Tinkerbell Regular	A
+210 Yeonaesidae Regular	A
+5 Ceta Mono	D5ceta-mono
+5 Identification Mono	D5identification-mono
+A OTF Gothic MB101 Pr6N L	A
+A Otf Ryumin Pr6n Light	A
+A Otf Ud Reimin Pr6n Light	A
+A OTF UD Shin Go Con80 Pr6N L	A
+A OTF UD Shin Go Pr6N L	A
+A OTF UD Shin Maru Go Pr6N L	A
+Aaargh	Daaargh
+Aabel Regular	C
+Aaux Next Regular	A
+AB Babywalk Regular	A
+AB COLLEGE VARSITY	C
+AB Hiro Regular	A
+AB Itaikoku Regular	A
+AB KazunAun F Regular	A
+AB Kinmokusei Kuro Regular	A
+AB Kokoro No1 Regular	A
+AB Kokoro No3 Regular	A
+AB Kotodama F Regular	A
+AB Kotodama U Regular	A
+AB Kotsubu Regular	A
+AB Kumiki B Regular	A
+AB Maruhanamaki Regular	A
+AB Mayuminwalk Regular	A
+AB Suzume Regular	A
+AB Togetsukanteiryu Regular	A
+AB Tombo Bold Regular	A
+AB Waraku M Regular	A
+Ab Yuhitsukaisho Regular	A
+Abadi MT Pro Regular	A
+ABajimin Syuveb Regular	A
+Ablafit Regular	C
+Abolition Regular	A
+Abril Display Regular	A
+Absolute Full Color	C
+Acelga	C
+Acherone	C
+Acuta Book	A
+Adabile Regular	C
+Adapter Mono PE Variable Extralight	A
+AdaptiveMono OT Regular	A
+Address Sans Pro Cd Regular	A
+Adirek Slab Regular	C
+Adlery Pro Regular	A
+Adobe Caslon Pro Regular	A
+Adobe Garamond Pro Regular	A
+Adobe Gothic Std L	A
+Adobe Jenson Pro Regular	A
+Adobe Kaiti Std R	A
+Adobe Myungjo Std M	A
+Adobe Text Pro Regular	A
+Adonis Regular	A
+AdornS Pomander Bold	A
+Ads Ayumin Regular	A
+Ads Flaming Regular	A
+Ads Pops Regular	A
+Ads Sanpopo Regular	A
+Ads Shiokaze Regular	A
+Ads Soyokaze Regular	A
+Adso Regular	A
+Aeronef	Daeronef
+Afronaut Regular	A
+AGahnsangsoo2012 M	A
+Agatho	C
+AgencyFB Regular	A
+Aglet Mono Regular	A
+Aglet Slab Regular	A
+Agoestoesan	Dagoestoesan
+Ainsdale Medium	A
+Ainslie Sans Cond Regular	A
+Aire Exterior	Daire-exterior
+Aisha Latin Regular	A
+Akasha	Dakasha
+Akustiq	C
+Al Fresco Regular	A
+AL Nevrada	C
+AL\\\'RHASID	C
+AL_Nevrada_Neue	C
+Alana Bold	A
+Albertan Pro Book	A
+Albiona Light	A
+Alexside	C
+Alfabet Regular	A
+Alga Regular	A
+Algre Sans	Dalegre-sans-nc
+Alibaba Sans Regular	A
+AliceGottardoDisplay	C
+Alido	Dalido
+Alized Display	C
+All Round Gothic Book	A
+All Round Gothic XLig	A
+Allbatros	C
+Allegro	Dallegro
+Aller Regular	A
+Allumi Std Regular	A
+Alocasia Serif	C
+Alternate Gothic ATF Regular	A
+AlterousDisplay	C
+Alverata Irregular Regular	A
+Amandine Medium	A
+Amarica Line Bold	C
+AMBURA	C
+American Typewriter ITC Pro Condensed	A
+AmericanDelighterRegular	C
+Amman Serif Pro Regular	A
+AmnestiaNormal	C
+Ampero	Dampero
+AMTW Reg	C
+Anca Medium	A
+Ancutz	C
+Andalus Regular	A
+Andika Basic	Dandika-basic
+Andine	C
+Angeles Scale	C
+Angie Regular	C
+Angie Sans Std Regular	A
+Anisette Std Petite Regular	A
+Aniuk Regular	A
+Anivers Regular	A
+Anona Regular	A
+Antarctican Headline Book	A
+Anth Regular	A
+Antina Regular	A
+Antique Olive Regular	A
+Antique Regular	C
+Antonia Variable Roman	A
+Antrofis	C
+Anugrom Regular	A
+Anziano Pro Regular	A
+Apertura Regular	A
+Aphrosine Bold	A
+Apolline Std Regular	A
+Apparat Regular	A
+Aptly Regular	A
+Aptos Slab Light	A
+Aquavit Regular	A
+AR YuanB5Std MD	A
+Aralet N Regular	A
+Arbitrary OT Regular	A
+Arboria Book	A
+Arcana	C
+Archetype Regular	A
+ArchipadProSlab Regular	C
+Arek Latin Regular	A
+Arekson	C
+Aretha	Daretha
+Argent CF Regular	A
+Argent CF Super	A
+Argumentum Regular	A
+ARIZON Bold	C
+Arlette THA Regular	A
+Armada Regular	A
+Array Mono Regular	A
+Arrose	Darrose
+Arsenica Variable Regular	A
+Arson	C
+Artega	Dartega
+Arteria Std Compress Regular	A
+Arterio	C
+Articulat CF Normal	A
+Arvin	Darvin
+Ashemore Norm Regular	A
+Ashfiana	Dashfiana
+Askale	C
+Aspect Ratio	Daspect-ratio
+Aspergit	Daspergit
+Assassin regular	C
+Astonpoliz	Dastonpoliz
+Astoria Classic Roman	C
+Astoria Roman	A
+Astoria Sans Roman	A
+Atahualpa Regular	A
+Athelas Regular	A
+Athena Light	A
+Atlante Var Text Regular	A
+Atocha Caps Regular	A
+ATOMIC regular	C
+Atrament Regular	A
+Atten Round New Medium	A
+Atteron	C
+Attic Antique Regular	A
+Attribute Mono Regular	A
+Attribute Text Medium	A
+Auger Mono Regular	A
+Auger Mono X Light	A
+Augillion Regular	C
+Aureate regular	C
+Auster Regular	A
+Austral Slab Regular	C
+Authentic Serif Regular	C
+Authoring	C
+Auto Pro Regular Small Caps	A
+Automate OT Regular	A
+Automova Regular	C
+Aux	Daux
+Averia Serif	Daveria-serif
+Averil	C
+Aviano Regular	A
+Aviano Sans Regular	A
+Aviatica Regular	C
+Avigea	C
+Avory I PE Regular	A
+AWConqueror Std Didot Regular	A
+AWConqueror Std Sans Light	A
+AWConqueror Std Slab Light	A
+Axia Regular	A
+AZBarista Regular	C
+Azmiman	C
+Bachelor Regular	C
+Badrock Older	C
+Bagatela Dark	A
+Bagatela Regular	A
+BaileywickJFGothic Regular	A
+Bainsley	Dbainsley
+Baisteach	C
+Baker Signet BT Regular	A
+Balatype Regular	C
+Balboa Medium	A
+BalboaPlus Gradient	A
+Balhattan	Dbalhattan
+Bali Script Regular	A
+Ballinger Mono Regular	A
+Ballinger Mono X Light	A
+Ballinger X Condensed Regular	A
+Ballinger X Condensed X Light	A
+Ballymoss Regular	C
+Baloo Bhaijaan 2 Variable Regular	A
+Baltica Regular	A
+Baltster	C
+Banchero	Dbanchero
+Banquo Regular	C
+Banshee Std Regular	A
+Baraksawa	C
+Barbieri Regular	A
+Barley Regular	C
+BarQ	Dbarq
+Barteldes Small Book	A
+Bartender Serif	C
+Basco Std Regular	A
+Base 12 Serif OT Reg	A
+Base 900 Sans OT Regular	A
+Base Mono Narrow OT Reg	A
+Baseball Bold	C
+BASEBALLCHAMPS ExtracondensedRe	C
+Baseballer	C
+Basic Gothic Pro Book	A
+Basic Hope Bold	C
+Baskerville Light	C
+Baskerville Poster PT Regular	A
+Baskerville URW Regular	A
+BATAR	C
+BataviaGlamoreNORMAL Regular	C
+Battlefin Regular	A
+Battleslab Light	A
+BC Alphapipe Regular	A
+BC Figural Grand	A
+BC Figural Petit	A
+BC Liguria Regular	A
+BC Ludva Regular	A
+BC Mikser Regular	A
+BC Monument Base	A
+BC Parlament Regular	A
+BD Brick 2007 Regular	A
+BD Jupiter Regular	A
+BD Retrocentric Regular	A
+BDP OldNeo	Dbdp-oldneo
+Be Awesum	C
+Bearmen Regular	C
+Beaufort Pro Regular	A
+Beckenford	C
+Beckon Regular	C
+Beclave Bold Regular	C
+Bee Three Regular	A
+Begum Regular	A
+Belarius Poster Regular	A
+Belda Cond Regular	A
+Belda Norm ExBold	A
+Belizio Regular	A
+Bell Centennial Std Bold Listing	A
+Bello Caps Pro Regular	A
+Beloved Script Regular	A
+Belucian Book	A
+Bely Display Regular	A
+Benguiat Pro ITC Book	A
+Benjamin Slab serif	C
+Bennet Text Four Regular	A
+Benton Modern Roman	A
+BentonModDisp Regular	A
+Berlin Sans Roman	A
+Berliner Wand	Dberliner-wand
+Bernard regular	C
+Berolinum	Dberolinum
+Bertosh	C
+Besbol	C
+Bettoni VF Regular Dark	A
+Bettran Regular	C
+Beurnah	C
+Bickham Script Pro 3 Bold	A
+Bicyclette Regular	A
+Big Caslon FB Regular	A
+Big Moore Regular	A
+BigboyOTForty Regular	C
+BilanySerif Regular	C
+Bilingual Serif Font Regular	C
+Billysans	C
+Bireun	Dbireun
+Bistro Script Regular	A
+Black Team	C
+BlackDramaSerif	C
+Blackest Text Regular	A
+BlackJackSerif	C
+BlackMilk Regular	C
+Blakely Light	A
+Blambot Pro BB Regular	A
+Blanket Regular	A
+Blazma	Dblazma
+Blue Highway	Dblue-highway
+Blue Ridge	Dblue-ridge
+BnackdoR	C
+BODAR	C
+Bodbug	C
+Bodega Serif Light	A
+Bodoni Egyptian Pro Regular	A
+Bodoni PT VF Regular	A
+Bodoni URW Regular	A
+BodoniFB BoldCondensed	A
+BodoniFerraraDisplay ExtBd	C
+BodoniFerraraDisplay Regular	C
+Bofande Bold Bold	C
+Bogimber	Dbogimber
+BokutohRera 5	A
+Bomboniere Regular	A
+Bonnie Regular	A
+Book Night	C
+Bookmania Regular	A
+BookmanJFPro Roman	A
+Bookseller Bk Reduced	C
+Borax VF Regular	A
+BorgiaDisplay	C
+Botanika Mono Regular	A
+Botanika Regular	A
+Boucherie Block Regular	A
+BouldersBeachSerif Regular	C
+Bounesva Regular	C
+Bourbon Bourbonbase	C
+BPreplay	Dbpreplay
+Braders	C
+Brag Regular	A
+Braisetto Bold	A
+Brandalsalternate	C
+Brandon Grotesque Regular	A
+Brank	C
+Brass Mono	Dbrass-mono
+Brassie Regular	C
+Brastika Light	C
+Brave America Solid	C
+Breakers Slab Regular	A
+Brenzo Slab Regular	C
+Brevia Regular	A
+Brewell Regular	C
+Brickson	C
+Brigade Medium	A
+Briller Regular	A
+Brim Narrow Face	A
+Bringing Fortuna	C
+Briork regular	C
+Brioso Pro Regular	A
+British Columbia Serif Solid	C
+Brix Slab Regular	A
+Broadacre Regular 0	A
+Broadley Serif	C
+Broadsheet Regular	A
+Broken Ranch	C
+Bronco Regular	C
+Bronela	C
+Bronova	Dbronova
+BrookLight	C
+BrownCollege Regular	C
+Bruna Regular	A
+Brush ATF Regular	A
+Brusko Regular	C
+Bryant Regular	A
+BStyle	Dbstyle
+Buckley Regular	A
+BuenaParkJF Regular	A
+Bufalino Regular	A
+Buffalo Regular	C
+Buffo Regular	A
+Buman	Dbuman-2
+BUNKER Regular	C
+Bunyan Pro Regular	A
+Bureau Grot Book	A
+Burgs Slab	C
+Burnt	C
+Burtuqol Slab Vintage	C
+Butik Display Normal Regular	A
+Bygonest Regular	C
+BYRA	C
+Cabo Slab Regular	C
+Cabrito Cond ExBold	A
+Cabrito Didone Norm Regular	A
+Cactus Ridge	C
+Cadass Serif	C
+Caecilia LT Pro 55 Roman	A
+Cafeteria Regular	A
+Cake Mono Regular	A
+Calibri Regular	A
+CalifornianFBDisplay Roman	A
+CalifornianFBText Roman	A
+Calling Code Regular	A
+Calliope MVB Bold	A
+Calluna Regular	A
+Calm Lovely Serif	C
+Calmetta Regular	A
+Calpita	C
+Calvous Regular	C
+Camilla	C
+Cammron Regular	C
+Camonflet	C
+Campaign Regular	A
+Campaign Serif Regular	A
+Campaign Slab Regular	A
+Campus Holiday	C
+Cano	Dcano
+Canto Brush Light	A
+CapitoliumHead 2 Regular	A
+Caprizant Regular	A
+Captain Victory	C
+Capucine Basic Light	A
+Cara Curam	C
+Carbon Book	A
+Carbon Phyber	A
+Cardea OTCE Reg	A
+Cardigan Regular	A
+Carena Regular	C
+Carina Pro Regular	A
+CarlMarx Handwriting Regular	A
+carlotte Regular	C
+CarlsonSlab	C
+Carra Regular	C
+Carta Marina Bold	A
+Cartograph CF Regular	A
+Casablanca URW Medium	A
+Casey Bold	A
+Casserole Flare	A
+Casual regular	C
+Cata Sans	Dcata-sans
+Catch Regular	C
+CatShop	Dcatshop
+Cattivo Regular	A
+CaturraVintage	C
+CCMeanwhile Regular	A
+CCSignLanguageScreamers Regular	A
+Celestia Antiqua MVB Roman	A
+Celtic MN Regular	A
+Cendolita SERIF	C
+Centie	Dcentie
+Century Gothic Pro Regular	A
+Century Old Style Std Regular	A
+Cesso Regular	A
+Cestic regular	C
+Chainprinter Regular	A
+Chalfont Light	A
+Challan Extra Bold	A
+Chaloops Regular	A
+Chambers Sans Pro Regular	A
+Change Regular	A
+Changeling Neo Regular	A
+Chantal Light	A
+Chapman Regular	A
+Charcuterie Serif Regular	A
+Charlemagne Std Regular	A
+Chauncy Pro Regular	A
+Chennai Regular	A
+Chennai Slab Regular	A
+Chercan Regular	A
+Cherry Blossoms Regular	A
+Cheston Regular	C
+Chevin Pro Medium	A
+Chiavettieri Regular	A
+ChicagoAthletic SlabSerif1	C
+Chinchilla Regular	A
+Chippewa Falls Regular	A
+Chloe Regular	A
+ChocolateMilkySlab Slab	C
+Cholla Slab OT Regular	A
+Chopard Regular	C
+Chopper	C
+ChuckNoonSerif	C
+Chunder Regular	A
+Chypre Norm ExBold	A
+Chypre Norm Regular	A
+Ciabatta Light	A
+Ciabatta SemiBold	A
+Circe Slab C Regular	A
+Circo	Dcirco
+Circula	Dcircula
+Citizen OT Bold	A
+Clarendon Text Pro Regular	A
+Clarendon URW Extra Narrow Regular	A
+Class Variable	Dclass-variable
+Classic Vintage Solid	C
+Classical Authentic	C
+Classico URW Regular	A
+Clemente	Dclemente-pd
+Clicker Book	A
+Clone Rounded Latin Regular	A
+Co Text Regular	A
+Cochin LT Pro Regular	A
+CoconPro Excon	A
+Code New Roman	Dcode-new-roman
+Code Saver Regular	A
+Coder regular	C
+Coffee Service Regular	A
+CoFo Raffine Regular	A
+CoFo Sans Mono VF Regular	A
+Cohaerentia	Dcohaerentia
+Coldiac Regular	C
+Colfax Regular	A
+Colgent Regular	C
+College Baseball	C
+College Block 2.0	C
+College Clean	C
+College Lecture	C
+College Project Regular	C
+College Regular	C
+Collge Filled Regular	C
+Collina Regular	C
+Colombia	Dcolombia
+Colonial Havana	Dcolonial-havana
+Colosseum Medium	A
+Colt Soft Regular	A
+Columbia Titling Light	A
+Coman regular	C
+Commuters Sans Regular	A
+Como Regular	A
+Company Regular	C
+Conceal Regular	A
+Concrete M	C
+CondorComp Regular	A
+CONFIDEND	C
+Config Mono Var Extra Light	A
+Congenial Regular	A
+Conglomerate Book	A
+Coniferous Regular	A
+Conlan Black Solid	C
+CONQUEST Slab serif Regular	C
+Conso Regular	C
+Conso Serif Regular	C
+Constructa Bold	A
+Consulate	C
+Contralto Big Regular	A
+Coolvetica Book	A
+Copacabana Extra Bold	A
+Copperplate Light	A
+Cordavia Bold Swash	C
+CornerStoreJF Regular	A
+Coronette Regular	A
+Corsario VF Regular	A
+Corten Slab	C
+Costa Std Regular	A
+Countach Regular	A
+Courage Union	C
+Courier Std Medium	A
+Covid 19	Dcovid19
+Covik Sans Medium	A
+Crack	Dcrack
+Craw Modern URW Regular	A
+Creative Mindset Regular	C
+Creato Display	Dcreato-display
+Credit Valley	Dcredit-valley
+Crekings	C
+Crescent	Dcrescent
+Cresta Regular	A
+Cronos Pro Regular	A
+Croom	C
+Cross Vintage	C
+CrossRoad Slab	C
+CrossRoad SlabLong	C
+Cubano Sharp	A
+CuisineOT Pro	A
+Curve Regular	A
+Cy Text Regular	A
+CygnitoMonoPro RAlt	C
+Dagny Pro Extlight	A
+Daily Regular	C
+Dair 67 Regular	A
+Dalena Regular	C
+Danh Da Bold	A
+Dapifer Book	A
+Dashiell Bright Regular	A
+Dashiell Text X Bold	A
+Davis Regular	A
+Davis Sans Regular	A
+Dax Pro Regular	A
+De Luxe	Dde-luxe
+Dead History OT Bold	A
+Decurion Regular	C
+Dederon Medium	A
+Dedica Regular	A
+DefaultGothic OT AGauge	A
+DefaultGothic OT CGauge	A
+Degular Mono Regular	A
+Degular Text Medium	A
+Deimos	Ddeimos
+Dejanire Text Regular	A
+Delaney Black	A
+Delfina Script Regular	A
+Delicato Pro Regular	A
+Delve Hand Regular	A
+Democratica OT Regular	A
+Derivia	Dderivia
+DerpacheCaps	C
+Designosaur	Ddesignosaur
+Desire Pro Regular	A
+DESPORM	C
+Detective	C
+Devezo regular	C
+Dharma Gothic C ExLight	A
+Dharma Gothic C Regular	A
+DiamondLake Regular	C
+Diavlo Book	A
+Diazo MVB Cond Regular	A
+Dico Mono ExtraBold Script	A
+Dico Mono Slab Regular	A
+Dico Sans Soft Regular	A
+Dico Slab Regular	A
+Dico Typewriter Slab	A
+Didoni URW D Regular	A
+Didot LT Pro Roman	A
+Dienstag Regular	A
+Diesel Bold	C
+Din 1451	Ddin-1451
+DIN 1451 LT Pro Engschrift	A
+DIN 2014 Regular	A
+DIN Condensed Regular	A
+Dinasti	Ddinasti
+Directa Serif Variable Regular	A
+Disoriented	Ddisoriented
+Distic regular	C
+Divenire Mono Regular	A
+Divenire Regular	A
+Divulge Regular	A
+DNP ShueiYMinStd B	A
+Doergon	Ddoergon
+Dogma OT Bold	A
+Dolce Black	A
+Dolittle	C
+Domus Titling Regular	A
+Domyouji Regular	A
+DonCorleon Regular	C
+Dosmilcatorce	Ddosmilcatorce
+Doughty Regular	C
+Doulos SIL	Ddoulos-sil
+Dreamboat Bold	A
+Dreaming Outloud Sans Regular	A
+Droid Sans Mono Regular	A
+Drummond Variable Regular	A
+DSA EndEndEnd Regular	A
+Duality Steel	A
+Duffy Script Bold	A
+Dulcian Cond Regular	A
+Dunbar Tall Book	A
+Duper Regular	A
+Dustismo	Ddustismo
+Dustismo Roman	Ddustismo-roman
+Dutch Mediaeval Pro Regular	A
+DXspaceflightStd Bold	A
+Dystopian Ligth	A
+Dystopian Regular	A
+Eagle Book	A
+Eastic regular	C
+Edgecutting	Dedgecutting
+Edomic regular	C
+Effloresce	Deffloresce
+Egizio URW Regular	A
+Eidetic Neo OT Regular	A
+Eigerdals Regular	A
+Eirian	Deirian
+Eirik Raude	Deirik-raude
+Eixample Glaces Contrast 0	A
+Ekim Mezunu	C
+EldenFontBase	C
+Eldwin Script Regular	A
+Elegant W3	A
+Elegant W7	A
+Elegant W9	A
+Elevatia	Delevatia
+Elevon OneG	A
+Elido Regular	A
+Eligated Regular	C
+Eliyah	C
+Elizea Regular	C
+Ellery Regular	A
+Ellington Regular	C
+Ellograph CF Regular	A
+Elmhurst Regular	A
+EloquentJFSmallCapsPro Regular	A
+Embury Text Medium	A
+Empire Bold	A
+Empirez	C
+Enfatica	Denfatica
+Engebrechtre	Dengebrechtre
+English Grotesque Medium	A
+Enigma Regular	C
+Enra Slab Variable Regular	A
+Enzo OT Medium	A
+Epitaph Regular	A
+Erbaum Regular	A
+Eric Machat Regular	A
+Eric Machat Script Bold	A
+Erika Type	Derika-type
+Ernestine Pro Regular	A
+Ernst	Dernst
+Ernst Regular	A
+Erynn Regular	C
+Esbury Light	C
+Escrow Text Roman	A
+Espano Regular	C
+Espresso Dolce	Despresso-dolce
+Essay Text Regular	A
+Essence Sans	Dessence-sans
+Essential PragmataPro Regular	A
+Essonnes Headline Regular	A
+Estratto Var Regular	A
+Eternal College	C
+Ethnocentric Light	A
+Etna Condensed Regular	A
+Europa Regular Regular	A
+Eurostile Cond Regular	A
+Evereast Slab Serif	C
+Expo Sans Pro Regular	A
+Expo Serif Pro Regular	A
+Expressway Regular	A
+Fabada	Dfabada
+Fabiola Capitals Regular	A
+Factoria Book	A
+Fair Belongings	Dfair-belongings
+Fairtrade Espresso	C
+Fairway Light	A
+Fairweather Regular	A
+Falige	C
+Famous Worker	C
+FamousCollege Regular	C
+Fantabular MVB Regular	A
+Fantabular Sans MVB Regular	A
+FANTASY BONS TWO Regular	C
+Farm New Regular	A
+Farnham Headline Regular	A
+Fashion Regular	C
+Fashion Slash Light	C
+FAULTROX Regular	C
+Faust Light Small Caps	A
+Fave Script Pro	A
+Fellars Bold	C
+Felt Tip Roman Regular	A
+Fenice Pro ITC Regular	A
+Fenway Banner Variable Light	A
+FenwayParkJF Regular	A
+Fenwick Regular	A
+Fertigo Pro Regular	A
+Fertigo Pro Script Regular	A
+Fette Bauersche Antiqua	Dfette-bauersche-antiqua
+FHWA Series E 2020	Dfhwaseriese2020
+Fibel	Dfibel
+Fibel Vienna	Dfibel-vienna
+Field Gothic No.12 Reg XXXCond	A
+Fields Regular	A
+Fieldwork Hum Hair	A
+Fieldwork Hum Regular	A
+Figgins Sans Regular	A
+Fillip Regular	A
+Filmotype Austin Regular	A
+Filmotype Keynote Regular	A
+Filmotype Maxwell Regular	A
+Filmotype Palace Regular	A
+Filmotype Wand Regular	A
+Filmotype Western Regular	A
+Filosofia Grand OT Regular	A
+FinalistRoundSlab-55Regular	C
+FinalistRoundSlab-75Bold	C
+FinalSix Book	A
+Fino Regular	A
+Fino Sans Regular	A
+Firdevs Regular	A
+Firelli Variable Roman	A
+Flatory Slab Regular	C
+Flexi IBM VGA True	Dflexi-ibm-vga-true
+Florenia Regular	C
+Foglihten	Dfoglihten
+Fogtwo No5	Dfogtwono5
+Fontastico	C
+Football Champion Regular	C
+Forevs Regular	A
+Forma Djr Mono Regular	A
+FOT Chiaro Std B	A
+FOT Seurat ProN DB	A
+FOT TsukuAOldMin Pr6N L	A
+FOT TsukuARdGothic Std B	A
+FOT TsukuARdGothic Std R	A
+FOT TsukuBRdGothic Std B	A
+FOT TsukuBRdGothic Std R	A
+FOT TsukuMin Pr6N L	A
+FOT UDKakugo Small Pr6N R	A
+FOT UDKakugoC70 Pro R	A
+FOT UDKakugoC80 Pro B	A
+FOT UDMarugo Large Pr6N DB	A
+FOT UDMarugo Large Pr6N L	A
+FOT UDMincho Pr6N B	A
+Fotor HelloFont GongYiTi Regular	A
+Fouster press Regular	C
+FP Dancer Serif Book	A
+FranklinGothic URW Book	A
+Frasha	C
+Frederic	Dfrederic
+Freeds	Dfreeds
+Freeway Gothic	Dfreeway-gothic
+FreightNeo Pro Book	A
+FreightSansHCndPro XLight	A
+Fresno Black	A
+Fritz Book	A
+Fromage Light	A
+Fundamental Brigade	Dfundamental-brigade
+Funkydori Regular	A
+Furgatorio Sans	Dfurgatorio-sans
+Futura PT Book	A
+FV Granada	Dfv-granada
+Gabriele Bad AH	Dgabriele-bad-ah
+Gabriola Regular	A
+Galahad Std Regular	A
+Galata Sans	Dgalata-sans
+Galette Medium	A
+Galhau	Dgalhau
+Gallmore slab	C
+Gamarasa Regular	C
+Gamour Regular	C
+Ganache Regular	A
+Ganton	Dganton
+GarageGothic Regular	A
+Garalda Regular	A
+Garamond ATF Text Regular	A
+GaramondFBDisplay Regular	A
+Garfield Fade	C
+Garmani Regular	C
+Gastromond Regular	A
+Gaultier Regular	A
+GC Basic Inktrap Monospace Lt	C
+GC Basic Inktrap Monospace Med	C
+GC Beluga Mono Regular	C
+Gecade	Dgecade
+Gelica Regular	A
+Gelo Regular	A
+Gemeli Mono Regular	A
+Gendis	C
+Geographica Regular	A
+Geom Graphic Regular	A
+Geovano Serif	C
+Gerb	Dgerb
+Gerhaus	Dgerhaus
+Geuli	Dgeuli
+Gibbs Book	A
+Giblant	C
+Gibson Regular	A
+Gilbert Color Bold	A
+Gill Sans Nova Book	A
+Gill Sans Nova Shadowed Light	A
+Gimlet Text Regular	A
+Gin Regular	A
+Ginra Sans	Dginora-sans
+Girisuba	C
+Giroud Regular	C
+Gitan Latin Regular	A
+Giulia Plain Regular	A
+Give A Hoot	Dgive-a-hoot
+Giveaway	C
+Giveny Regular	C
+Glametrix	Dglametrix
+Glamorous	Dglamorous
+Glamour Karlina	C
+Glamour Wave	C
+glamourluxury Regular	C
+GLITTEN ALL CAPS	C
+Glitten Standard	C
+Gloria Ramsey	C
+GluttonerSlab Regular	C
+GO BOY Regular	C
+Go Long	Dgo-long
+Go Sport Regular	C
+Gold Coast Regular	C
+Goldbarre No4	C
+Goldbill XS	Dgoldbill-xs
+Goldenbook Regular	A
+Goldfather	C
+Good Headline Pro Comp	A
+Good Karma Smooth Upright	A
+Good Pro Comp News	A
+Good Times Regular	A
+Goodchild Pro Regular	A
+GoodDog New Regular	A
+Goodfish	Dgoodfish
+Goodlife Serif Bold	A
+Goodlight	Dgoodlight
+Gothiks Round Condensed Book	A
+Goudy Old Style Regular	A
+Grabstein	Dgrabstein
+Grad Regular	A
+Grafika Type.1	Dgrafika-type-1
+Grafolita Script Bold	A
+Grand Finale	Dgrand-finale
+Grand Royal	C
+GrandCentral Light	A
+Grange Medium	A
+Granville Regular	A
+Graphite Std Regular	A
+Graty Sans	Dgraty-sans
+Gravesend Sans Medium	A
+Great Aston Press	C
+Grecian Light Face Regular	A
+Greenore	C
+Greenwashing Machine	Dgreenwashing-machine
+Grenadine MVB Regular	A
+Greycliff CF Regular	A
+GriffithGothic Regular	A
+Griffon Regular	A
+GRIMFORD Bold	C
+Groce Regular	C
+Gross	Dgross
+Grotesque Disp MT Std Bold Cn	A
+Grotesque MT Std Regular	A
+Grover Caps Regular	A
+Grover Slab Caps Regular	A
+Grow Bones Regular	C
+Grueber Regular	A
+Gryphius MVB Regular	A
+Guardian City	C
+Gunbangs	Dgunbangs
+Gunstand Regular	C
+Gwenda TImes Regular	C
+Gyparody Regular	A
+Haboro Contrast Cond ExBold	A
+Haboro Contrast Norm Book	A
+Haboro Serif Norm Regular	A
+Haboro Soft Norm ExBold	A
+Haboro Soft Norm Regular	A
+Hackman Regular	A
+Hacrley Serif Regular	C
+Haeock Regular	C
+Hagona	C
+Halcom Regular	A
+Hallen Smooth	C
+Halogen Regular	A
+Halogen Slab Regular	A
+Hamston Regular	C
+Hanamdaum Regular	A
+Handel Gothic D Medium	A
+Handsome Pro ExtraBold	A
+Hangeuljaemin4.0 Regular	A
+Happynicth Regular	C
+Harbinger Caps	Dharbinger-caps
+Hardcover Var Extralight	A
+Hardsign Regular	C
+Hardtown	C
+Hardwood Lp Light	A
+Harlean Regular	A
+Harman Sans	A
+Harvely	C
+Hatch Regular	A
+Hatch Sans Regular	A
+Hawker Regular	C
+Hazenpad Kiezen	Dhazenpad-kiezen
+Hegard Regular	C
+Heimat Didone 20 Regular	A
+Heimat Display 20 Light	A
+Heimat Mono Regular	A
+Heimat Sans Regular	A
+Heisei Kaku Gothic Std W3	A
+Heisei Kaku Gothic Std W7	A
+Heisei Kaku Gothic Std W9	A
+Heisei Maru Gothic Std W4	A
+Heisei Maru Gothic Std W8	A
+Helgoland	Dhelgoland
+HellenicWideJF Regular	A
+Hello Shain	C
+HELLOBALI Regular	C
+HelloFont FangHuaTi Regular	A
+HelloFont ID ChunZhenTi Regular	A
+HelloFont ID DunDunTi Regular	A
+HelloFont ID JiangHuTi Regular	A
+HelloFont ID KuaiLeTi Regular	A
+HelloFont ID LangRunTi Regular	A
+HelloFont ID LeYuan 85	A
+Hellofont ID LeYuanTi Regular	A
+Hellofont ID MeiLingTi Regular	A
+HelloFont ID QianXiaTi Regular	A
+HelloFont ID YiYuan Regular	A
+HelloFont ID ZongYiTi Regular	A
+Henderson Sans Basic Regular	A
+Henderson Slab Regular	A
+Henri Regular	A
+Henriette Regular	A
+Herism regular	C
+Hermona	C
+Hero New Regular	A
+Hightower TextRoman	A
+Hilaire	C
+Hillenberg	C
+Hit the Road	Dhit-the-road
+HKSlab Medium	C
+Hobeaux Light	A
+Hochstadt Serif	C
+HodgesonNormal	C
+Hoffmann Book	A
+Holborn	C
+Hology regular	C
+Homeplay Regular	C
+HOMERUNS Regular	C
+Homure	C
+HooliganJF Regular	A
+Hoss Round Regular	A
+Hoss Round Slab Regular	A
+HOT GFKaishokk E	A
+Hot Rod Regular	C
+Hot Salsa Regular	A
+HOT Soshokk R	A
+Houschka Rounded Medium	A
+House of cards Regular	A
+Houstiq Regular	C
+HucklebuckJF Regular	A
+Hugh Montana Regular	C
+Hugo Slab Bold	C
+Hustle Kindness	C
+HVD Bodedo Regular	A
+HWT Aetna Double Extra Condensed	A
+HWT Geometric Regular	A
+HWT Roman Extended Lightface Regular	A
+HWT Unit Gothic 720	A
+HWT VanLanen Streamer	A
+Hyman LightRound	C
+Hypatia Sans Pro Regular	A
+Hyperjump	Dhyperjump
+IBM Selectric Bookface Regular	C
+IBM Selectric Courier Regular	C
+IBM Selectric Orator Regular	C
+Ignotum	Dignotum
+Iki Mono VF Thin	A
+Ikram Tele	C
+Immi Five O Five Std Regular	A
+Imperial URW Regular	A
+Indira K	Dindira-k
+Indonesia Light	C
+Industria Serif Light Extended	A
+Industry Book	A
+Info Text Pro Medium	A
+Inglesa Caps Variable Regular	A
+Initia Sans	Dinitia-sans
+Inlander	C
+Input Mono Regular	A
+Input Sans Regular	A
+Input Serif Regular	A
+Interpol Correspondence Regular	A
+InterstateMono Regular	A
+INTTERNO	C
+Iro Sans Unicase Regular	A
+IRONLAKE	C
+Ironstrike Regular	A
+Isego Regular	A
+Isemin Regular	A
+Iskra Regular	A
+Isonorm D Regular	A
+ITC Franklin Gothic LT Pro Book Extra Compressed	A
+ITC Galliard Pro Roman	A
+ITC Giovanni Std Book	A
+IvyBodoni Regular	A
+IvyJournal Regular	A
+IvyMode Regular	A
+IvyOra Display Regular	A
+IvyPresto Text Regular	A
+IvyStyle TW Regular	A
+J LOG Rebellion Slab Sans Normal	C
+J LOG Rebellion Slab Serif Normal	C
+J LOG Starkwood Slab Serif Normal	C
+Jackson Benton Regular	C
+JacktroSerif	C
+Jackwrite	Djackwrite
+Jakob Regular	A
+Jakobenz	C
+Jaxou regular	C
+Jay Gothic URW Bold	A
+JD Irregutype	Djd-irregutype
+Jeanne Moderno OT Roman	A
+Jerome	C
+Jersey Squad	C
+Jimbo Std Bold	A
+Jjblackrose Regular	A
+Jjhayanmaeum Light	A
+Job Clarendon Medium	A
+John Lemon	C
+Joly Display Regular	A
+Jonarun	Djonarun
+Joongnajoche Light	A
+Joost Regular	A
+Journal OT Text	A
+Jovie Glow Regular	A
+JTTHaesangiljiOTF Regular	A
+Jttneulpum Regular	A
+Jubilat Book	A
+Jufatti	Djufatti
+Juliett	Djuliett
+Jupiteroid	Djupiteroid
+Kaayla Regular	C
+Kade Regular	A
+Kaisotai Next UP B	A
+Kallisto Medium	A
+Kanalisirung	Dkanalisirung
+Kandal Book	A
+Kane	C
+Kaneda Gothic Regular	A
+Kanopi Brazil	Dkanopi-brazil
+KansasNew Regular	A
+Kapelka New Regular	A
+Karbid Slab Pro Regular	A
+Karbid Text Pro Medium	A
+Karol Regular	A
+Karol Sans Book	A
+Katarine Regular	A
+Katty Lynch Serif	C
+Kautiva Pro Regular	A
+Kava Pro Regular	A
+KavarianSerif	C
+Kazimir Regular	A
+Kazmann Sans	Dkazmann-sans
+Keedy Sans OT Bold	A
+Kegger Collegiate Regular	A
+Kegger Regular	C
+Kelvinch	Dkelvinch
+Kelvingrove Regular	A
+Kensington Compressed Regular	A
+Kepler 3 VF Display Extra Condensed Extra Light	A
+Keraleeyam Regular	A
+Kestrel Script Regular	A
+Ketikan	C
+Kettler Regular	A
+KH Faygt SP	Dkh-faygt-sp
+KHOIR 34	C
+Kigelia Osmanya Regular	A
+Killam	Dkillam
+Killarney	C
+Kimbo Black	C
+Kimbo BlackCapitals	C
+KindestReality	C
+Kinesis Pro 3 Regular	A
+Kingdom Capital	C
+Kings Caslon Display Regular	A
+Kinuta Iroha 24matu StdN R	A
+Kinuta MaruMaruGothic CLr StdN R	A
+Kinuta MaruminKatura StdN R	A
+KinutaYamamotoan Classic StdN R	A
+Kiro Regular	A
+KL Athletics	C
+Knox Slab Slab	C
+Kobenhavn Sans Regular	A
+KodomoRounded Regular	A
+Kohm Regular	C
+Kohne Makina	Dkohne-makina
+Komet Regular	A
+Komu B	A
+Kopik Regular	A
+Kopius Extras Box Headings	A
+Kopius Extras Labels	A
+Korolev Rounded Medium	A
+Kozuka Gothic Pro L	A
+Kremlin Pro Regular	A
+Kristal Regular	A
+Kristy	C
+Krok Regular	A
+KRONN Regular	C
+KsoKokuryuSou Regular	A
+Kudryashev Display Contrast Sans	A
+Kulachat Serif Regular	C
+Kulachat Slab Regular	C
+Kulturista Medium	A
+Kumlien Pro Regular	A
+Kurobara Cinderella Regular	A
+Kurobara Gothic Regular	A
+Kurtis Regular	C
+La Parisienne Serif Regular	A
+Ladislav Reversed	A
+Lagath	C
+Lambda	Dlambda
+Lance Regular	C
+Landa Regular	A
+Larabiefont Regular	A
+Larken Regular	A
+Laski Slab Regular	A
+Lavigne Display Regular	A
+Lavirati	C
+Le Havre Rounded Regular	A
+Le Monde Courrier Std Book	A
+Le Monde Journal Std Book	A
+Le Monde Livre Std Book	A
+League Gothic Condensed Regular	A
+Learning Curve Bold	A
+Lebagof	C
+Lebron Slab	C
+Lehmann Regular	A
+Leksa Regular	A
+Lemongrass Script Regular	A
+LeMoreCollectionSerif Regular	C
+leng	C
+Leonie Bright	C
+Leopard Team Solid	C
+Leorio	Dleorio
+Lerianza Regular	C
+Lerotica	Dlerotica
+Leslab Regular	C
+Letter Gothic Recast Regular	A
+Letter Gothic Std Medium	A
+Lexia Mono Regular	A
+Lexia Regular	A
+LFT Etica Mono Regular	A
+Liam Regular	A
+Libby	Dlibby
+Liberation Mono	Dliberation-mono
+Libercity	C
+Libertad Mono Regular	C
+Libertad Regular	A
+Liberteen Medium	A
+Liberty Sans	Dliberty-sans
+LiebeErika Medium	A
+LiebeGerda Bold	A
+LiebeRuth Regular	A
+Liebling Regular	A
+Linest regular	C
+Linux Libertine	Dlinux-libertine
+Liong Regular	C
+Lioren Regular	C
+Liquorstore Jazz Regular	A
+Lisbeth Display Regular	A
+Lissain	Dlissain
+Litania Regular	A
+Lithos Pro Light	A
+Litoland	Dlitoland
+Livemono Regular	C
+Livory Regular	A
+Located	C
+Logic Monospace Light	A
+Loja	Dloja
+Lone Pine Bold	A
+Look Script Light	A
+Loos Normal Regular	A
+Lorimer No 2 Medium	A
+Los Feliz OT Roman	A
+Lotion	Dlotion
+LOTT, Lion of the tribe	Dlott-lion-of-the-tribe
+Louis George Caf	Dlouis-george-cafe
+Lourdes Regular	A
+Louvette Deck Regular	A
+LovelynRegular	C
+LOVERS	C
+LSF Front Porch	C
+LSOlive-06SlabSerif	C
+LT Amber	Dlt-amber
+LT Saeada	Dlt-saeada
+LT Superior	Dlt-superior
+LT Veritas	Dlt-veritas
+LT Wave	Dlt-wave
+LTC Bodoni 175 Pro Regular	A
+LTC Caslon Pro Regular	A
+LTC Deepdene Pro Regular	A
+LTC Flash Regular	A
+LTC Globe Gothic Regular	A
+LTC Goudy Oldstyle Pro Regular	A
+LTC Hadriano Pro Regular	A
+LTC Hess Monoblack Regular	A
+LTC Italian Old Style Pro Regular	A
+LTC Metropolitan Pro Regular	A
+LTC Nicholas Cochin Pro Regular	A
+LTC Pabst Oldstyle Regular	A
+LTC Remington Typewriter Pro Regular	A
+LTC Swing Bold	A
+Luchador Regular	C
+Lucida Console W1G Regular	A
+Luminance OT Normal	A
+Lumios Marker Regular	A
+Lunary regular	C
+Lust Didone Regular	A
+Lust Pro No 3	A
+Lust Sans Regular	A
+Lust Script Regular	A
+Mach Pro Regular	A
+Madawaska Regular	A
+Maddex Regular	C
+Made Likes Slab	Dmade-likes-slab
+Madelin Round	C
+Maecenas Regular	A
+Magallanes Regular	A
+Magari Variable Regular	A
+Magazine Regular	C
+Maghnoyha Sans	C
+MagicBrightSerif Lowercase	C
+Magion Regular	A
+Magistral Book	A
+Magne Regular	C
+Magnesium MVB Regular	A
+Magneta Book	A
+Magneto Bold	A
+Magnisa Sans	Dmagnisa-sans
+Magno Serif Variable Regular	A
+Magnold	C
+Magnolia MVB Regular	A
+Magpie Regular	A
+Mahalia Bold	A
+Mahardika Regular	C
+Mahlon Regular	C
+Maiah Light	C
+Mailgram	C
+Majanan	Dmajanan
+Makibau	C
+Makinas 4 Flat	A
+Mala Regular	A
+Malaga OTCE Reg	A
+Malaka Regular	C
+Malila Regular	A
+Mamelon 3.5 Hi Regular	A
+Maneuver	Dmaneuver
+Manifold CF Regular	A
+Manny	C
+Manohara Pro	C
+Mantinia Regular	A
+Manuell Regular	C
+Manun	Dmanun
+Map Roman Normal	A
+Maple Bold	A
+Maranatha FG Book	Dmaranatha-fg-book
+Marcana Regular	C
+Marcia Regular	A
+Maregraphe VF Caption Light	A
+Margin MVB Regular	A
+MARGINTON	C
+Marigny Book	A
+Marija Regular	C
+Marion Standard Regular	A
+Market Pro Bold	A
+Maron Rose	C
+Marones	C
+Marseille Regular	A
+Marydale Regular	A
+Mascot MVB Regular	A
+Mash	Dmash
+Mashine Rounded Regular	A
+MASHOK Regular	C
+Masonic Lodge Regular	A
+Masqualero Regular	A
+Mastro Display Book	A
+Matamata	Dmatamata
+Matches Schedule Thin	C
+MATHERLAORD Regular	C
+Matrix II OT Book	A
+MattB Regular	A
+Mauritius Regular	A
+Maxular Rx Regular	A
+MBFKasa	C
+Mebinac medium Regular	C
+Meethlake Slab	C
+Megeon	C
+Megolan	C
+Meloche Regular	A
+Men Nefer	Dmen-nefer
+Menco Medium	A
+Mendl Serif Dawn Hair	A
+Mendl Serif Dawn Regular	A
+Meno Text Regular	A
+Merchants Plain	C
+Merel Regular	A
+Merwede Regular	A
+Merysha	C
+Merzak Regular	C
+Mesician	C
+Mesmerize	Dmesmerize
+Meta Correspondence Pro Regular	A
+Meta Serif Pro Book	A
+Metallophile Sp8 Medium	A
+Metronic Slab Pro Air	A
+Meulage Regular	C
+Meursault VF Ultra Condensed Thin	A
+MeyerTwo Regular	A
+Miamo Regular	C
+Mic 32 New Regular	A
+Midway Regular	C
+Midway Spur	C
+Migha	Dmigha
+Mika	C
+MikonvisYonga Regular	C
+MilenaInked	C
+Millesime Regular	A
+Millik	C
+MinervaModern Regular	A
+Mingler Regular	A
+Minims Light	C
+Minion 3 Medium	A
+Ministry Light	A
+Mint Sans	Dmintsans
+Minya	Dminya
+Mionic Variable Regular	C
+Mishap	Dmishap
+Mislab Std Compact ExBold	A
+Mister Brown Regular	A
+Mitigate Book	A
+Mittwoch Norm Regular	A
+MMX2010	Dmmx2010
+Mobile Sans	Dmobile-sans2
+Moby Regular	A
+Modern MT Pro Display	A
+Modernhead Serife Bold	C
+ModernoFB Regular	A
+Modesto Initials Fill	A
+Modula OT Sans Regular	A
+Mogathe	C
+Mogella	C
+MogilaDisplay Regular	C
+Mojito Stamp	A
+Mokoko Regular	A
+Molagane Regular	C
+Mollieglaston	C
+Mom Sew Solid	C
+Mon Nicolette Variable Petite	A
+Monarcha Regular	A
+Monecias Regular	C
+Mono 91-C	C
+Mono45 Headline Bold	A
+MonogramHolder	C
+Monomod	C
+MonopinJRegular Regular	A
+Monos Regular	C
+Montag Regular	A
+Montage Serif Font Regular	C
+Montauk	C
+Montecatini Pro Ampio	A
+Montecatini Pro Largo Light	A
+Montenegro Regular	C
+Montepetrum	Dmontepetrum
+MontheloSerif	C
+Montsalvat	Dmontsalvat
+Moongloss	Dmoongloss
+Mops	Dmops
+More Pro Book	A
+Moret Regular	A
+Morgen Regular	C
+MorishSerif	C
+Mortise Regular	A
+Mortise X Light	A
+Mostest 825	C
+Mostra Nuova Regular	A
+Mother Teacher	C
+Mousony	C
+Mr Eaves San OT Book	A
+Mr Eaves XL Mod Nar OT Book	A
+Mrs Eaves OT Roman	A
+Mrs Eaves XL Serif Nar OT Reg	A
+MTM Pontejos 2 Variable Estrecha Suelta	A
+Mudhead Serif	C
+Mudhead Slab Bold	C
+Mundial Hair	A
+Munson	Dmunson
+Museo 500	A
+Museo Slab 500	A
+Mutone Regular	C
+My type of font	Dmy-type-of-font
+My Underwood	Dmy-underwood
+Myriad Hebrew Regular	A
+Nanian regular	C
+Narayana	C
+Narifah	C
+Narji	C
+Narkiss Asaf Variable Regular	A
+Narkiss Tam Regular	A
+Narkiss Text Regular	A
+Narkissim Regular	A
+Nasalization Regular	A
+Nasya Regular	C
+Natom Pro Regular	A
+Nave Regular	A
+Navigo Regular	A
+Nazare Regular	A
+NEBAH Light	C
+Neighbor Regular	A
+Nela Slab Regular	C
+Neo Sans W1G Regular	A
+Nepple	C
+NEPURI	C
+Nern regular	C
+Nesatho	Dnesatho
+Neue Aachen Pro Regular	A
+Neue Haas Grotesk Text Pro 65 Medium	A
+Neue Kabel Book	A
+Neulis Cursive Regular	A
+Neulis Sans Regular	A
+Neuropol Nova Regular	A
+Neuropol X Light	A
+Neuzeit Grotesk Regular	A
+Nevolasty	Dnevolasty
+New Astro Soft Regular	A
+New Atlas Regular	A
+New Herman Regular	A
+New Logic	Dnew-logic
+New Nord Regular	A
+New Order Regular	A
+New Science Mono Regular	A
+New Science Serif Regular	A
+New Spirit Regular	A
+Newcomen Light	A
+News Gothic Std Medium	A
+NewsSerif Large Variable Hairline	A
+NewsSerif Text Variable Regular	A
+Next Art	Dnext-art
+Nexus Mix Pro Regular	A
+Nexus Sans Pro Regular	A
+Nexus Typewriter Pro Regular	A
+Niagara Engraved Regular	A
+NIGHT AVENUE	C
+Nikea	Dnikea
+Nikodecs	Dnikodecs
+NIMBUS	C
+Nimbus Roman D Regular	A
+Nimbus Sans DV Regular	A
+NitalagoRera 3	A
+Nitti Grotesk Medium	A
+Nitti Typewriter Normal	A
+Niveau Grotesk Regular Small Caps	A
+NK57 Monospace	Dnk57-monospace
+NN Halloween Night	C
+NN Halloween Party	C
+NN High School	C
+NN Jungle Zoo Serif	C
+NN Mask Serif	C
+NN Mermaid In Winter	C
+NN Retro Serif	C
+NN Vintage	C
+Nobel Regular	A
+Nocturne Serif Regular	A
+Noh Sori Regular	A
+Noplato Mono	C
+Nordica	Dnordica
+Nordin Slab	C
+Nort Regular	A
+NorthernLights	C
+Norwill	C
+Norzek Regular	C
+Nostalgia Collective Regular	C
+Nothing Regular	A
+Nought	C
+Novah	Dnovah
+Novantique Serif Regular	A
+Novaza regular	C
+Novecento sans Normal	A
+Novecento slab Normal	A
+Novel Mono Pro Cmp Regular	A
+NS Philapost Capital Regular	C
+Nu Arge	C
+Nubb Regular	A
+Nudista Medium	A
+Number Five Smooth Regular	A
+Nure Medium Text	A
+Nutch Regular	C
+Nuvo Mono Pro Regular	A
+Oaks Light Regular	A
+Objektiv Mk1 Regular	A
+Obliqua Sans Regular	A
+Obviously Medium	A
+Occupied	Doccupied
+OCR A Std Regular	A
+OCR B Std Regular	A
+Octanis Slab Rounded	C
+Octin College Heavy	A
+Oculi Text Medium	A
+Ode Regular	A
+Odile Deco Initials Regular	A
+Officermans Bold	C
+Ogg Regular	A
+Ohno Fatface 14 Pt Squished	A
+Old Claude Lp Regular	A
+Old Newspaper Regular	C
+Old Scotch Clean	C
+Oldwest	Doldwest
+Olimpico Regular	A
+Oliva Serif Font Regular	C
+Olivetti Valentine	C
+Omnes Regular	A
+Omnium Medium	A
+Omnium Tagline Medium	A
+Operetta 12 Regular	A
+Optima Nova LT Pro Demi Condensed	A
+Optima Nova LT Pro Titling Initials	A
+Orator Std Medium	A
+Orbital Regular	A
+Oric regular	C
+Origin Athletic	C
+Orpheus Pro Regular	A
+Osgood Slab	C
+Oshidashi M Gothic Regular	A
+Oskar One Regular	A
+Oso Serif VF Roman	A
+Otomanopee One Regular	A
+Otta PE Regular	A
+Ottomat OT Book	A
+overjoyed	C
+Owners XXWide Regular	A
+Oxtail OT Bold	A
+P22 Basala Regular	A
+P22 Eaglefeather Pro Informal Light	A
+P22 Eaglefeather Small Caps	A
+P22 Mackinac Pro Book	A
+P22 Operina Pro Regular	A
+P22 Pooper Black Pro Regular	A
+P22 Stickley Pro Text	A
+P22 Underground Book Petite Caps	A
+Paganini Regular	A
+Pakenham Regular	A
+Pamuci Regular	C
+Panel Mono Regular	A
+Panel Regular	A
+Panel Sans Mono Regular	A
+Panel Sans Regular	A
+Panhitra Slab	C
+Panno Sign Rounded Positive	A
+Panoptica Doesburg	A
+Panoptica Egyptian	A
+Panoptica Scotch	A
+Parabolica Text Medium	A
+Paradigm Pro Regular	A
+ParadroidMono Soft Regular	A
+Paralucent Text Book	A
+Parisine Office Std Regular	A
+Parkinson Roman	A
+Parkside Bold	A
+Parliament Regular	C
+Parry Regular	A
+Pasti	Dpasti
+Pauza Regular	A
+PEACEMAKER2	C
+PeacheMango	C
+Peacock Swash Bold	A
+Peccadillo MVB Eight Regular	A
+Pedestria MVB Regular	A
+Pelago Regular	A
+Pennypacker Book	A
+PeregroyJF Regular	A
+Perfect Capital	C
+PervincaFamily Regular	C
+Petersburg Regular	A
+PF Aljamal Regular	A
+PF Expo Regular	A
+PF Hellenica Regular	A
+PF Marlet Display Regular	A
+PF Mediterra Bold	A
+PF Reminder Regular	A
+PF Venue Regular	A
+Phaistos Roman	A
+Phalanx by Mark Richardson Bold	C
+Phoreus Cherokee Regular	A
+PhysEd	C
+PhytonSerif	C
+Pianaforma	Dpianaforma
+Picholine Antique VF Thin	A
+Picky Honey	C
+PierceJameson SerifBold	C
+Pilgrim Origine	C
+Pill Gothic 300mg Regular	A
+Pirulen Regular	A
+Pistara	Dpistara
+Platde Mono	C
+Platelet OT Regular	A
+Platina	Dplatina
+Plau Regular	A
+Pln HyeonbatangOTF 040	A
+Pln RomancecheOTF Regular	A
+Plume Regular	A
+PMNCaeciliaSans Head Hv	A
+PNBolognaBold	C
+PNTextBox	C
+Poblet Solid	A
+Pointfree	Dpointfree
+Poison	Dpoison
+Politica Regular Cd	A
+Pollen Regular	A
+Port 23B	C
+Porthem Rounded	C
+Portofino Regular	A
+Portsmouth	C
+Post Bus	Dpostbus
+Poster Gothic Round ATF Regular	A
+Poster Gothic Round ExCond ATF Regular	A
+Powell Regular	A
+Poynter Oldstyle Text Roman	A
+Praced regular	C
+Practical Serif Regular	A
+Pragmatica Book	A
+Pragmatica Slabserif Book	A
+Praline MCL Regular	C
+Prater Serif Pro Bold	A
+Presicav Regular	A
+Presley Slab Regular	A
+Pressio No. 22 Regular X Compressed	A
+Pressio No. 42 Regular Condensed	A
+Presti Display Regular	A
+Prestige Elite Std Regular	A
+Preussische VI 9	Dpreussische-vi-9
+Priana	C
+Prida01	Dprida01
+Primer Print	Dprimer-print
+PrincipiaVF Regular	A
+Printable Regular	C
+Priori Acute OT Serif	A
+Priori Sans OT Regular	A
+Priori Serif OT Regular	A
+Private Sans Regular	A
+Profile Pro Extlight	A
+Program Nar OT Regular	A
+Proletarsk	Dproletarsk
+Prosaic Std Regular	A
+Prosto	Dprosto
+ProtoMono SemiBold	C
+Provato	Dprovato
+Providence Sans Pro Regular	A
+Proxima Sera Regular	A
+PSFournier Std Grand Regular	A
+Pulpo Light	A
+Qaz	Dqaz
+Quaaykop	Dquaaykop
+Quagmire Medium	A
+Qualivite Regular	C
+Quara Regular	A
+Quas Bold	C
+Quasimoda Regular	A
+Quatro Slab Regular	A
+Quayside Regular	A
+Quelback Regular	C
+Questa Slab Regular	A
+Queue Book	A
+Quiche Display Regular	A
+Quickly Bold	C
+Quiet Sans Regular	A
+Quilty SemiiBold	C
+Quimby Gubernatorial Regular	A
+Quincy CF Regular	A
+Quinn Text Regular	A
+Quintano	C
+Quire Sans Pro Regular	A
+Quirtta	C
+Quote	Dquote
+R41 Barnum Regular	A
+R41 Estro ExtraLight	A
+R41 Proclam Regular	A
+Rabbid Highway Sign II	Drabbid-highway-sign-ii
+Rabbit Regular	C
+Rabilone	C
+Rachana Regular	A
+Rachel Brown Regular	C
+Rachel's Requiem	Drachel-s-requiem
+Radka Medium	C
+Radley Serif Cut	C
+Ragitta	C
+Rallington Serif	C
+Rama Gothic C Regular	A
+Rama Slab M Regular	A
+Ranille	C
+Ranmor Regular	C
+Ratio Display Regular	A
+Ratio Modern Regular	A
+Ravise Regular	C
+Rawengulk Sans	Drawengulksans
+Reach Fill	C
+Real University	C
+Reason New Regular	A
+Rebhefi	C
+Rebrepa	C
+Recursive Mono Linear Static Regular	A
+Redemption	C
+RedgarSlab	C
+Redhank Regular	C
+REDICON	C
+Redondo Ave Bold	A
+Redrains Regular	C
+Redzein	C
+Reflect	C
+Refrigerator Deluxe Regular	A
+Regan Slab Medium	C
+Regis Regular	C
+Regisha Regular	C
+Regista Regular	C
+Regulator Nova Medium	A
+Reifilano Regular	C
+Reiher Headline Regular	A
+ReinerScript Bold	A
+Reklame Script Regular	A
+Relation Bold	A
+Relief SingleLine Regular	A
+Renata Regular	C
+RenogareSoft Regular	C
+Rentic regular	C
+Report Regular	A
+RePublic Regular	A
+Republic Regular	C
+Requila	C
+Resagnicto	Dresagnicto
+Resagokr	Dresagokr
+Resamitz	Dresamitz
+Resolve	C
+Responder P Regular	A
+Restore Book	A
+Reswysokr	Dreswysokr
+Retiro Std Regular 64pt	A
+Retro Camera	C
+Retro Grade	C
+Retro Horse	C
+REULEE	C
+Revans Normal	C
+Revolution Gothic Regular	A
+Rexlia Regular	A
+Rhau Regular	A
+Rialto Piccolo dF Regular	A
+Richler Pro PE Highlight	A
+Rieven Roman Regular	A
+Rift Soft Regular	A
+Rig Sans Regular	A
+Rigatoni Regular	A
+Rigby Regular	A
+Rijusans	Drijusans
+RIKE	C
+Riquet Regular	A
+RixBusanStation Pro Medium	A
+RixDictation Pro Bold	A
+RixJangs Pro Medium	A
+RixMMjSE Pro Light	A
+RixRak Serif Pro Bold	A
+RixSinGoSE Pro Medium	A
+RixSinHead Pro Regular	A
+RixStraight Pro Medium	A
+RL Horizon Regular	A
+RL Limo Regular	A
+RNS Camelia	Drns-camelia
+RoadRace Stamp	C
+Roc Grotesk Regular	A
+Roca Regular	A
+Rockhead Slab	C
+Rockwell Std Regular	A
+Rodchenko Cond Regular	A
+Roden Regular	C
+Rodeo Regular	C
+Rodfat One	C
+Rodondo	Drodondo
+Roger Serif Light	C
+Rogue Sans Light	A
+Rogueland Slab	Drogueland-slab
+RogueSerif Medium	A
+Rolla	C
+Roma Solid Regular	A
+Romain Du Roy	C
+ROMANA Regular	A
+ROMANS REXAMPLES LONG SERIF	C
+Ronaldson Gothic	Dronaldsongothic
+Rondal	Drondal
+Ronde B Square	A
+Ronnia Regular	A
+Rooney Regular	A
+Rosehot	Drosehot
+ROSTER	C
+RosveliT	C
+Roughgates Clean	C
+Router Book	A
+Roxy Light	A
+RuckSack Book	A
+Rufel	C
+Rugral	C
+Rumba Large	A
+Runboy	C
+Runda Normal	A
+RUNKING Semibold	C
+Sacred Valley	C
+Sagewold	Dsagewold
+Salden Roman	A
+Salden Titling	A
+Sallenas Grandes Regular	C
+Salma Alfasans	Dsalma-alfasans
+Salma Pro	Dsalma-pro
+Salo Regular	A
+Salsbury Regular	A
+Salveation Slab	C
+SamboBriliant	C
+SamSans Bold	A
+SandeMore Regular	C
+Sandoll 02 Bold	A
+Sandoll 4BYeonpil Medium	A
+Sandoll Achim Medium	A
+Sandoll Andante Regular	A
+Sandoll BaikzongyulPil Md	A
+Sandoll BlueNight Light	A
+Sandoll CoffeenDonut Medium	A
+Sandoll GothicNeo1 Lt	A
+Sandoll GothicNeo1 Th	A
+Sandoll GothicNeo1 Ul	A
+Sandoll GothicNeo2 Lt	A
+Sandoll GothicNeo3 Ul	A
+Sandoll GreenTeaLatte Medium	A
+Sandoll Jebi Medium	A
+Sandoll Jebi2 Light	A
+Sandoll KwangsooTwo Medium	A
+Sandoll Kwangya Regular	A
+Sandoll Mojito Medium	A
+Sandoll MyeongjoNeo1 Md	A
+SanfordRegion Regular	C
+Sangju Gyeongcheon Island Regular	A
+Sanitechtro	Dsanitechtro
+Sanitrixie	Dsanitrixie
+Sanlulus	Dsanlulus
+Sans Mateo	Dsans-mateo
+SantElia Script Bold	A
+Sanvito Pro Bold Caption	A
+Sarah Script Regular	A
+Sarkowik	C
+Saudagar	C
+Sauna Pro Regular	A
+Savaneta	C
+SavannaScript Bold	A
+SAVORY	C
+Sayone	C
+Scala Pro Regular	A
+Scandia Regular	A
+Scarlet Regular	A
+Schein Slab	C
+Scheme Regular	A
+Schilder Grotesk	Dschildergrotesk
+School Varsity Regular	C
+SchoolBook Regular	A
+Schwager Sans Regular	A
+SCM Galaxie XII	C
+Scotch Display Fat	A
+Scotch Modern Display Regular	A
+Scrivano Bold	A
+Scrivano Regular	A
+Sculpin Regular	A
+Seakers	C
+Seattle Sans	Dseattle-sans
+Second Block Regular	C
+Second Pointed Thin	C
+Secret Society Bold	C
+Seiwa Do L Light	A
+Selectric Adjutant Regular	C
+Selectric Advocate Regular	C
+Selectric Pica Regular	C
+Semplicita Pro Regular	A
+Senar SlabRegular	C
+Senator OT Tall	A
+Senior Graduation	C
+Senobi Gothic Regular	A
+Serenity Medium	A
+Seria Pro Regular	A
+Seria Sans Pro Regular	A
+Serifa Regular	A
+Serifah	C
+Servus Slab Regular	A
+Setimo Regular	A
+SetoFont SP Regular	A
+Sexsmith	Dsexsmith
+Shaaron Regular	C
+Shackleton Regular	A
+Shader Regular	A
+Sharktooth Regular	A
+SHEAL THON SLAB	C
+Sheepman Regular	A
+Shegisha Regular	C
+Shelana Monogram Regular	C
+Shenandoah Clarendon Light Regular	C
+Sherborne Variable	A
+Shift Book	A
+Shimano RoundLight	A
+Shuttleblock Condensed Demi	A
+Sicfloradeepu Regular	A
+Sicgothicduex Re Regular	A
+Sicselifgothice Regular	A
+Sictype Regular	A
+Sicyubi Hyojunkaisho Regular	A
+Signature Archive Serif	C
+Signo Book	A
+Sigurd Regular	A
+Silencio Serif Font Regular	C
+Silhouette Antelope Island	C
+Silhouette Antonette	C
+Silicone Regular	A
+Silk Remington Reg	C
+Silva Display Ultrablack	A
+Silvana Regular	C
+Simple Famous	C
+Simple Print	Dsimple-print
+Simply Mono	Dsimply-mono-2
+Simply Sans	Dsimply-sans
+Simply Serif	Dsimply-serif
+Sincopa Nina	A
+Sinete Regular	A
+Sinter X Light	A
+Sirenne Eighteen MVB Roman	A
+Siruca Regular	A
+Six Hands Marker	A
+Sizmo Line Pro Regular	A
+Sketchnote Square Regular	A
+Sketchnote Text Bold	A
+Skippy Sharp Regular	A
+Skyline Black	A
+Slab Forte	C
+Slab Series	C
+SLABERG	C
+SlabExtendedVF Light	A
+Slabien Regular	C
+Slablith	C
+Slabold	C
+SLABORE	C
+Slabprint	C
+Slight Chance Mono Regular	A
+Sloop ScriptBoldOne	A
+Smith Corona EC1100 Prestige	C
+Smoothy Regular	A
+So Vogue	C
+Sofia Pro Soft Regular	A
+Sol Pro Regular	A
+Solano Gothic Pro MVB Regular	A
+Soleil Regular	A
+Solitas Serif Norm Regular	A
+Sommet Rounded Regular	A
+Sommet Slab Regular	A
+Son Cestro ( Serif )	C
+Sonar Sans Regular	A
+Sonten Bold	C
+Sotile Cimba	C
+Soulanders Regular	C
+Soulring Bold	C
+Source Han Serif K Regular	A
+Sous Sol	C
+South Korea	C
+SouthBelgian	C
+Spalla Regular	A
+Spancer	C
+Sparkling Moscow Regular	C
+Spaziel Serif Round	C
+Speak Pro Regular	A
+Specter Regular	A
+SPEED HOLICK REGULAR Regular	C
+Spinwerad	Dspinwerad
+Sport Champs Simple Regular	C
+Sport Easy	C
+Sport Legion	C
+Sportation	C
+Sporty Person	C
+Sporty Pro Regular	A
+Sporty Sports	C
+Sporty University	C
+Springsteel Light	Dspringsteel-light
+Springsteel Serif	Dspringsteel-serif
+Spumante Regular	A
+stacked college Regular	C
+Starch Slab	C
+Stark	Dstark2
+Starling Roman	A
+SteinSerifAlt	C
+Stickman Slab Serif	C
+StilsonDisplay Regular	A
+Stilu	Dstilu
+Storm Damage	C
+Story Fresh Serif Regular	C
+Story Tales Regular	A
+Stratos Regular	A
+Stratum1 Regular	A
+Strenuous Book	A
+Strong Hope	C
+Stud Regular	A
+Student Squad Solid	C
+Studios regular	C
+Study At University Thick	C
+Study Regular	A
+Sturkopf Grotesk	Dsturkopf-grotesk
+Stymie Regular	A
+SuddenDeath Regular	C
+Sui Generis Regular	A
+Sultan	C
+Summa Regular	A
+Sumpfdeutschen Sportschrift SdIN	Dsumpfdeutschensportschriftsdin
+SundayRomantic Regular	C
+Sunshine Regular	A
+Superclarendon Regular	A
+SUPERUN	C
+Surface	Dsurface
+Suruma Medium	A
+Susan Classic Book	A
+Sutro Light	A
+Swear Text Medium Cilati	A
+Sweater School Regular	A
+Sweet Gothic Regular	A
+Sweet Gothic Serif Regular	A
+Swing King Regular	A
+Swister Regular	A
+SWORDHAVEN Regular	C
+Sybarite Medium	A
+SykeMono Regular	C
+Sys TT Regular	A
+SysFalso Regular	A
+TA Engeifude Regular	A
+TA F1blockline Regular	A
+TA Fuga Fude Regular	A
+TA Kakugo Gf 01 Regular	A
+TA Kasanemarugo Regular	A
+TA Kotodama R Regular	A
+TA Marugo Gf 04 Regular	A
+TA Shiguma Regular	A
+Tachyon Regular	A
+Tacitus Light	A
+Tall Films	Dtall-films
+TamarilloJF Regular	A
+Tandelle Regular	A
+Tangier Bold	A
+Tango Sans	Dtangosans
+Tarif Book	A
+Tartlers End	Dtartlers-end
+Tarzana Nar OT Regular	A
+Tasman Regular	A
+Tassista Medium	A
+Tautz Medium	C
+TBUDRGothic Std R	A
+Teacher Varsity	C
+Techna Sans	Dtechna-sans
+Teen	Dteen
+Teimer Light	A
+Tejuela Regular	A
+Tekton Pro Regular	A
+Temeraire Regular	A
+Template Gothic OT Regular	A
+Tenby Seven Regular	A
+Tenez Regular	A
+Tenon X Light	A
+Tensentype AiQingJ Regular	A
+Tensentype ChaoYuanJ Regular	A
+Tensentype JiaLi YuanJF GB2312 Thin	A
+Tenso Regular	A
+Tepeno Sans	Dtepeno-sans
+Termina Regular	A
+Texaz	C
+TGL 0-16	Dtgl-0-16
+Than Regular	A
+ThanatosVF Text Thin	A
+The Athletic Font	C
+The Beach Regular	C
+The Bewlay Br1	Dthe-bewlay-br1
+The Castle Elizah	C
+The Seasons Regular	A
+The Second Choice	Dthe-second-choice
+The Slabbers	Dthe-slabbers
+The Vintage Words Regular	C
+The_ALISTAREN	C
+Thermal VF Thin Text	A
+Thernaly	Dthernaly
+Thirsk	C
+Thirsty Script Regular	A
+Thohir Ke Badreah	Dthohir-ke-badreah
+TIGREX UAMNL Regular	C
+Tilden Sans Light	A
+Tiller Regular	A
+Timber regular	C
+TitanSports Regular	C
+TitlingGothicFB Comp Regular	A
+Titular Alt Regular	A
+ToenasBangsaSlab Light	C
+Togalite Regular	A
+Tokeely Brookings	Dtokeely-brookings
+Tomarik Serif	A
+Toppan BunkyuGothicPr6N DB	A
+Toppan BunkyuMidashiMinStdN EB	A
+Touchdown Font Regular	C
+Tracking	Dtracking
+Traffic	Dtraffic-01-06
+Trajan Pro 3 Regular	A
+Trajan Sans Pro Regular	A
+Transat Text Medium	A
+Transducer VF Regular	A
+Transit CAT	Dtransit-cat
+Transmute Regular	A
+Trevor Regular	A
+Trian regular	C
+Tribe Slab	C
+Tribute OT Roman	A
+Trilby Regular	A
+Triplex Cond Sans OT Reg	A
+Triplex Cond Serif OT Reg	A
+Triunfo Condensed	C
+Trosher Regular	C
+TRT Terminal Mono Light	C
+Trump Gothic Pro Regular	A
+Trust 3A Regular	A
+TruthFB Regular	A
+Tschichold	Dtschichold
+TT Autonomous Mono Regular	A
+TT Autonomous Regular	A
+TT Commons Pro Regular	A
+TT Globs Regular	A
+Tt Kp	Dtt-kp
+TT Nooks Regular	A
+TT Ricks Regular	A
+TT Ricordi Allegria Medium	A
+TT Travels Next Regular	A
+Tuppence Regular	A
+Turbinado Bold Pro Bold	A
+TURNING LEAVES	C
+Turpis	Dturpis
+Turquoise Regular	A
+Tussilago Regular	A
+TXC Pearl Regular	A
+Typeka Bold	A
+Typey McTypeface	Dtypey-mctypeface
+Typhone Regular	C
+TypnicHeadlineSlabFill	C
+Tzimmes Regular	A
+U.S. 101	Du-s-101
+Uberhand Text Pro Regular	A
+UDDigiKyokasho Pro R	A
+Ultral regular	C
+Umberland Slab	C
+Unchained Spaghetti	C
+Unfair Style 2 Clean	C
+UNI North Regular	C
+Unit Rounded Pro Regular	A
+Unit Slab Pro Regular	A
+Uniwars Regular	A
+Unlimited Regular	C
+Untold History Regular	C
+Urbana Light	A
+Uroob Regular	A
+URW DIN Regular	A
+Useful Effort Solid	C
+Utile Display Regular	A
+Utopia Std Regular	A
+Vaccine Regular	A
+Vahika	Dvahika
+Valak	Dvalak
+Valism regular	C
+ValleyRegular	C
+VANDECK Vintage	C
+Various Sports	C
+Varsity Display Regular	C
+Varsity Simple Regular	C
+Vatican Bold	C
+VDL ADMin R	A
+VDL LineGR R	A
+VDL LogoG R	A
+VDL LogoMaru Jr R	A
+VDL Logona R	A
+VDL V7MaruGothic EB	A
+VDL V7Mincho EB	A
+Vendetta OT Light	A
+Vendeur Regular	C
+Verdigris MVB Pro Text Regular	A
+Veritas Sans	Dveritas-sans
+Verveine Regular	A
+VFC Morty	C
+Vibrocentric	Dvibrocentric
+Vickey Light	C
+Victorian Orchid Regular	A
+Victory Block Regular	C
+Vidange Pro Light	A
+Video Regular	A
+Vikendi	C
+Village Titling Regular	A
+Vincente Regular	A
+VINTAGE COLLEGE DEPT_pure	C
+Vintage Deco Regular	A
+Vintagio Classico	C
+Vinylbuzz	C
+Violeta Regular	A
+Virian regular	C
+Viroqua Regular	A
+Vista Slab OTCE Reg	A
+Voltage Regular	A
+Vondey	C
+VOULSTEIN	C
+Vox Round Regular	A
+Wacian-regular	C
+Waiting Summer	C
+Wak Light	A
+Wanderlust	C
+WanpakuRuika 08	A
+Warbler Deck Regular	A
+WATBURG	C
+Waters Titling Pro Regular	A
+Wayfinder CF Regular	A
+Waywest Slab	C
+Wedding Gothic ATF Regular	A
+Wedge regular	C
+Weekenia Regular	C
+wellington Regular	C
+Wes	Dwes
+West Carabao Regular	C
+Western Regular	C
+Western Season Regular	C
+Westgate Regular	A
+Westsac Regular	A
+Whale Regular	A
+WHESKLEY	C
+White Rabbit	Dwhite-rabbit
+Wibledon	C
+Widescreen Regular	A
+Wild and Folk Font Regular	C
+WilliamsCaslonText Regular	A
+Willow Std Light	A
+Willpower Slab	C
+Wiltype	Dwiltype
+Winchester Regular	C
+Winsel Variable Thin Condensed	A
+Winter Unicorn	C
+Wisper Regular	C
+wondershine Regular	C
+Workbar	C
+Worker Regular	A
+World of Water	Dworld-of-water
+Worthington Arcade Regular	A
+Wreath Bold	A
+X Typewriter	Dx-typewriter
+Xanmono	Dxanmono
+Xenara Regular	A
+Yaahowu	Dyaahowu
+Yana Regular	A
+Yarn regular	C
+YEDE BEDEW	C
+Yeongjupunggiginseng Regular	A
+Yokawerad	Dyokawerad
+YoonA GiraffeGothic Regular	A
+YoonA Meolikullim Medium	A
+YoonA Px Pixelbatang Regular	A
+YoonA YoonChe Medium	A
+Yorkten Slab Cond Regular	A
+Yorkten Slab Norm ExBold	A
+Your Life	C
+Ysans Std Regular	A
+Yu Gothic Pr6N R	A
+Zachery	Dzachery
+Zahrah Regular	A
+Zapf Intl ITC Std Medium	A
+Zarism regular	C
+Zedou Medium	A
+Zeitung Micro Pro Regular	A
+Zekton Regular	A
+Zen New Regular	A
+ZF2334 That's All Right	Dzf2334-that-s-all-right
+Ziral regular	C
+ZPDigestion	C
+ZPHustleTimely	C
+ZPUpward	C
+ZT Bros Oskon 90s	Dzt-bros-oskon-90s
+Zt Shago	Dzt-shago
+Zuralu regular	C
+Zuume Regular	A
+ZW JijanggyeongeonhaeOTF Regular	A
+ZW MogujasusimgyeolOTF Regular	A
+ZW SeokbosangjeolOTF Light	A
+Zwo Pro Extlight	A
+Zyain Medium	C
+Zzyzx	Dzzyzx

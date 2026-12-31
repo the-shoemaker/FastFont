@@ -46,8 +46,8 @@ final class PreviewView: NSView {
         guard new != request else { place(); return }
         request = new; work?.cancel()
         if let ready = Previews.renderer.ready(new) { put(ready, fades: false); return }
-        // Only a new size: the old picture stays until the new one is there.
-        if shown?.sample != sample || shown?.text != text { ink.isHidden = true }
+        // Only a new size or text: the old picture stays until the new one is there, so typing doesn't flicker.
+        if shown?.sample != sample { ink.isHidden = true }
         other.isHidden = true
         work = Task { [weak self] in
             do {
@@ -64,15 +64,18 @@ final class PreviewView: NSView {
     }
     private var made: PreviewImage?, shown: FontRenderer.Request?
     private func put(_ image: PreviewImage, fades: Bool) {
+        let isNew = ink.isHidden
         made = image; shown = request; other.isHidden = true
         if image.isColour { ink.mask = nil; ink.contents = image.image } else { ink.contents = nil; ink.mask = shape; shape.contents = image.image }
         paint(); place(); ink.isHidden = false
-        if fades, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+        if fades, isNew, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             let a = CABasicAnimation(keyPath: "opacity"); a.fromValue = 0; a.toValue = 1; a.duration = 0.12
             ink.add(a, forKey: "in")
         }
     }
-    private func paint() { effectiveAppearance.performAsCurrentDrawingAppearance { ink.backgroundColor = made?.isColour == true ? nil : NSColor.labelColor.cgColor } }
+    /// The colour of the letters. Fonts with colours of their own keep them.
+    var tint = NSColor.labelColor { didSet { if tint != oldValue { paint() } } }
+    private func paint() { effectiveAppearance.performAsCurrentDrawingAppearance { ink.backgroundColor = made?.isColour == true ? nil : tint.cgColor } }
     private func place() {
         guard let made else { return }
         let y = lines == 1 ? ((bounds.height - made.size.height) / 2).rounded() : 0
@@ -92,8 +95,9 @@ final class PreviewView: NSView {
 /// The same for SwiftUI, with a height of its own.
 struct FontLine: NSViewRepresentable {
     let sample: FontSample, text: String, size: Double
+    @Environment(\.ink) private var ink
     func makeNSView(context: Context) -> PreviewView { PreviewView() }
-    func updateNSView(_ view: PreviewView, context: Context) { view.show(sample, text, size: size) }
+    func updateNSView(_ view: PreviewView, context: Context) { view.tint = ink; view.show(sample, text, size: size) }
     static func dismantleNSView(_ view: PreviewView, coordinator: ()) { view.clear() }
 }
 
@@ -101,6 +105,8 @@ struct FontLine: NSViewRepresentable {
 struct FontText: View {
     let sample: FontSample, text: String, size: Double
     var lines = 12
+    /// Grows to its height softly when it is drawn for the first time.
+    var unfolds = false
     @State private var made: PreviewImage?
     @State private var width: CGFloat = 0
     @State private var failed = false
@@ -120,7 +126,7 @@ struct FontText: View {
             guard width > 10 else { return }
             var request = FontRenderer.Request(sample, text: text, size: size, width: width, lines: lines, scale: scale, isDark: look == .dark)
             request.width = (width / 32).rounded(.down) * 32
-            do { made = try await Previews.renderer.draw(request); failed = false } catch { if !(error is CancellationError) { made = nil; failed = true } }
+            do { let new = try await Previews.renderer.draw(request); if unfolds, made == nil { withAnimation(.smooth(duration: 0.25)) { made = new } } else { made = new }; failed = false } catch { if !(error is CancellationError) { made = nil; failed = true } }
         }
         .accessibilityLabel(text)
     }

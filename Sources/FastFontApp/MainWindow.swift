@@ -60,7 +60,7 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
         room = width
         if fieldWidth?.constant != field { fieldWidth?.constant = field }
         items[ID.add]?.isHidden = !hasAdd
-        items[ID.inspector]?.isHidden = !hasInspector || Browser.shared.place == .playground
+        items[ID.inspector]?.isHidden = !hasInspector || !Browser.shared.hasList
     }
 
     // MARK: Toolbar
@@ -120,11 +120,11 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
             if let field, field.stringValue != b.search { field.stringValue = b.search }
             field?.placeholderString = b.isGoogle ? String(localized: "Search Google Fonts") : String(localized: "Search")
             (items[ID.mode] as? NSToolbarItemGroup)?.selectedIndex = p.mode == .grid ? 0 : 1
-            let n = b.filterCount, isLibrary = !b.isGoogle && b.place != .playground
+            let n = b.filterCount, isLibrary = !b.isGoogle && b.hasList
             if let f = items[ID.filter] { f.badge = n > 0 && isLibrary ? .count(n) : nil; f.isEnabled = isLibrary; f.isHidden = !isLibrary }
-            for id in [ID.sort, ID.mode] { items[id]?.isHidden = b.place == .playground }
-            items[ID.inspector]?.isHidden = b.place == .playground || room > 0 && room < MainPage.inspectorRoom
-            items[ID.search]?.isHidden = b.place == .playground
+            for id in [ID.sort, ID.mode] { items[id]?.isHidden = !b.hasList }
+            items[ID.inspector]?.isHidden = !b.hasList || room > 0 && room < MainPage.inspectorRoom
+            items[ID.search]?.isHidden = !b.hasList
         } onChange: { Task { @MainActor in MainWindow.shared.follow() } }
     }
 
@@ -138,7 +138,7 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
         return true
     }
     func search() {
-        if Browser.shared.place == .playground { Browser.shared.go(.all) }
+        if !Browser.shared.hasList { Browser.shared.go(.all) }
         if let s = items[ID.search] as? NSSearchToolbarItem, window?.toolbar?.items.contains(s) == true { s.beginSearchInteraction() }
     }
     @objc private func mode(_ sender: NSToolbarItemGroup) { Prefs.shared.mode = sender.selectedIndex == 0 ? .grid : .list }
@@ -146,7 +146,10 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
         if let filters, filters.isShown { filters.close(); return }
         guard let item = items[ID.filter], window?.toolbar?.items.contains(item) == true else { return }
         let p = NSPopover()
-        p.behavior = .transient; p.contentViewController = NSHostingController(rootView: FilterPanel { [weak p] in p?.close() })
+        let panel = NSHostingController(rootView: FilterPanel { [weak p] in p?.close() })
+        // The popover has to know its size before it opens. Otherwise it's placed for another one and ends up away from the button, with its content moved.
+        panel.sizingOptions = []; panel.view.frame.size = FilterPanel.size
+        p.behavior = .transient; p.contentViewController = panel; p.contentSize = FilterPanel.size
         p.show(relativeTo: item); filters = p
     }
 
@@ -167,5 +170,5 @@ final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSSearchF
 
 private struct MainRoot: View {
     let sidebar: SidebarState
-    var body: some View { SidebarSplit(state: sidebar) { Sidebar() } page: { MainPage(sidebar: sidebar) } }
+    var body: some View { SidebarSplit(state: sidebar) { Sidebar() } page: { MainPage(sidebar: sidebar) }.modifier(WearsColours(colours: Stage.worn) { MainWindow.shared.window }) }
 }

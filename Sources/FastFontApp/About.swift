@@ -13,12 +13,15 @@ enum About {
             .init("On your Mac", "FastFont has no accounts, no analytics and no tracking. Your library, collections and settings stay on this Mac."),
             .init("Your font files", "FastFont reads the folders you add and never changes the files in them. For fonts you activate it makes copies in a folder of its own. Fonts you add are copied into the folder you choose, and your originals stay where they are."),
             .init("Google Fonts", "FastFont connects to Google Fonts once a day for the catalog, for the previews you look at there, and for the families you open, compare or download. Google receives your IP address and which family it is about, like with any website. The sample text goes along with a preview, so that only the letters you need are loaded."),
+            .init("Finding fonts in pictures", "FastFont reads your pictures and compares the letters right on this Mac, and doesn’t keep them. To compare more closely, it loads fonts that might fit from Google Fonts, with only the letters from the picture. Google sees which letters and fonts these are, but never your picture."),
+            .init("Importing from FontBase", "When you ask for it, FastFont reads FontBase’s folder, collections, active fonts and settings on this Mac. None of it leaves your Mac."),
             .init("Updates", "If you allow it, FastFont asks GitHub once a day whether there’s a new version. You can turn that on and off on the About page."),
             .init("Notices", "Once a day at most, when you open FastFont, it looks for notices about important updates and new features on nsbmedia.ch. The server receives your IP address and the name of the file, nothing else about you or your Mac. This stops too when you turn off Check Automatically."),
         ],
         policy: URL(string: "https://nsbmedia.ch/datenschutz/fastfont"),
         credits: [
             .init("Google Fonts", "The catalog and the fonts you load from it. Every family shows its license under Details.", terms: "Mostly the SIL Open Font License", url: URL(string: "https://fonts.google.com")),
+            .init("WhatFontIs-Bench", "Pictures of text that taught FastFont how letters change in photos, and what the letters of 2,400 fonts from other shops look like. The app doesn’t contain the pictures.", terms: "Creative Commons Attribution 4.0", url: URL(string: "https://github.com/whatfontis/WhatFontIs-Bench")),
             .init("Sparkle", "Finds and installs updates.", terms: "MIT License, with parts under BSD style licenses", url: URL(string: "https://sparkle-project.org"), licence: licence("Sparkle")),
             .init("FastFont", "The source code of this app is open.", terms: "MIT License", url: source, licence: licence("FastFont")),
         ],
@@ -34,6 +37,15 @@ enum About {
 /// Newest first. The build takes the version from the first line.
 enum Releases {
     static let all: [PartApp.Release] = [
+        .init("1.2.0", day: "2026-12-31 19:30", headline: String(localized: "Show FastFont a picture, and it tells you which font it is."),
+              new: [String(localized: "Find a Font looks for the font in a photo, a screenshot or a file. Drop it in, paste it, take part of the screen, or use the camera of your Mac or iPhone."),
+                    String(localized: "It looks in your library, in all of Google Fonts and among 2,400 fonts from other shops. That happens on your Mac, without an account."),
+                    String(localized: "You can filter by license, for example to see only fonts with an open one, or those without any."),
+                    String(localized: "The window with the details can take on colors. Try a font light on dark, or in the colors of your project."),
+                    String(localized: "Coming from FontBase? One button brings its folder, collections and active fonts over. Collections from Font Book work too.")],
+              better: [String(localized: "Sample text changes in every preview while you type."),
+                    String(localized: "In Compare, a new font glides in and the page scrolls to it. The list ticks the ones you’ve already added.")],
+              fixed: [String(localized: "The filter window opens right at its button again.")]),
         .init("1.1.0", day: "2026-12-30 16:59", headline: String(localized: "You can now see what takes up space, and make room."),
               new: [String(localized: "Storage in the settings shows how much space your font folders, the downloads from Google Fonts and the copies of your active fonts take."),
                     String(localized: "Every download from Google is listed there with its size, and whether you use it. Remove one, or all unused ones at once."),

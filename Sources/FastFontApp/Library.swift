@@ -360,6 +360,13 @@ final class Library {
         document.sources.append(new); watch(); save(); onChange?(.document)
         return new.id
     }
+    /// What comes over from another app, as one step that can be undone. A folder that was added for it just now belongs to that step.
+    func moveIn(_ name: String, from app: String, new: UUID?, _ change: (inout LibraryDocument) -> Void) async throws {
+        let source = new.flatMap { id in document.sources.first { $0.id == id } }
+        if let source { document.sources.removeAll { $0.id == source.id } }
+        do { try await store.keepCopy(app, of: document) } catch { if let source { document.sources.append(source) }; throw error }
+        edit(name) { d in if let source { d.sources.append(source) }; change(&d) }
+    }
     func removeSource(_ id: UUID) {
         guard let source = document.sources.first(where: { $0.id == id }) else { return }
         let ids = Set((fonts.bySource[id] ?? []).map(\.id)), on = (fonts.bySource[id] ?? []).filter(isOn).count

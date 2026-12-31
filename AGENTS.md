@@ -17,6 +17,7 @@ Read `PROGRESS.md` and the documents in `docs/` before changing product directio
 
 ## Working on the app
 
+- While working, use `scripts/build.sh --quick`: a test copy in seconds, `~/Library/Caches/FastFont-build/quick/FastFont Demo.app`, made with `FASTFONT_DEV=1`. Start it only with `FASTFONT_TEST=<folder>`, or it opens the real library. Not for measuring speed or for a release.
 - `scripts/build.sh` builds and installs, `scripts/check.sh` runs every check. Run the checks before you install.
 - **Never try things out on the real library or the really active fonts.** Give the app a folder of its own with `FASTFONT_TEST=<folder>`, in a build made with `FASTFONT_DEV=1`.
 - `Sources/FastFontApp/Parts` is a copy from `../AppParts`. Never change it here. Something missing or wrong is changed there, and `./parts copy FastFont` brings it over. Its cards are the one exception to rule 10, for settings and About.

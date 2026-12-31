@@ -44,6 +44,7 @@ struct PlaceCard: View {
         switch place {
         case Browser.googlePlace: google.families.isEmpty ? 0 : 3
         case .playground: min(3, Browser.shared.compared.count)
+        case .finder: 0
         default: min(3, count?.all ?? 0)
         }
     }
@@ -57,6 +58,7 @@ struct PlaceCard: View {
             if let day = google.fetched { Fact("Last loaded", PartDate.recent(day)) }
         case .playground:
             Fact("Fonts", Browser.shared.compared.count.formatted())
+        case .finder: EmptyView()
         default:
             Fact("Families", (count?.all ?? 0).formatted())
             if let count, count.all > 0 {
@@ -83,6 +85,7 @@ struct PlaceCard: View {
         case .smartFilter: "Smart Filter"
         case .source, .folder: "Folder"
         case .playground: "Below each other, with the same text"
+        case .finder: "From a picture, the screen or the camera"
         case Browser.googlePlace: "Free fonts to try and download"
         case .active: "On for every app on this Mac"
         case .recentlyAdded: "From the last 30 days"
@@ -97,6 +100,7 @@ struct PlaceCard: View {
         case .active: "They stay on when FastFont is closed."
         case .favorites: "Drag fonts here to add them."
         case .playground: "Drag fonts here to compare them."
+        case .finder: "Drop a picture with text here. FastFont looks for its font in your library and in Google Fonts."
         case .collection: library.isGroupOn(place) ? "The switch turns all of it off again. Drag fonts here to add them." : "The switch turns on all of it. Drag fonts here to add them."
         case .source, .folder, .smartFilter: library.isGroupOn(place) ? "The switch turns all of it off again." : "The switch turns on all of it."
         case Browser.googlePlace: "Double-click a family to try all of it. It’s only kept if you download it, switch it on or put it somewhere."
@@ -109,6 +113,7 @@ struct PlaceCard: View {
         switch place {
         case Browser.googlePlace: return Found(lines: ["Sans Serif", "Serif", "Handwriting"].compactMap { kind in GoogleFonts.shared.families.filter { $0.category == kind }.min { $0.popularity < $1.popularity } }.map { Line(id: $0.id, name: $0.name, sample: .google($0)) })
         case .playground: return Found(lines: Browser.shared.compared.prefix(3).map { Line(id: $0.id, name: $0.family, sample: .face($0)) })
+        case .finder: return Found(lines: [])
         default: break
         }
         let fonts = library.fonts, document = library.document, active = library.active

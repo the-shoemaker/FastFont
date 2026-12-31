@@ -658,5 +658,117 @@
 			<string>%1$lld Schnitte stecken in mehr als einer Datei. Die zusätzlichen Dateien brauchen %2$@.</string>
 		</dict>
 	</dict>
+	<key>%lld font files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schriftdatei</string>
+			<key>other</key>
+			<string>%lld Schriftdateien</string>
+		</dict>
+	</dict>
+	<key>%lld fonts are on in %@. FastFont switches the same ones on.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Schrift ist in %2$@ aktiv. FastFont aktiviert dieselbe.</string>
+			<key>other</key>
+			<string>%1$lld Schriften sind in %2$@ aktiv. FastFont aktiviert dieselben.</string>
+		</dict>
+	</dict>
+	<key>%lld favorites</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Favorit</string>
+			<key>other</key>
+			<string>%lld Favoriten</string>
+		</dict>
+	</dict>
+	<key>%lld collections</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Sammlung</string>
+			<key>other</key>
+			<string>%lld Sammlungen</string>
+		</dict>
+	</dict>
+	<key>%lld fonts are on</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schrift ist aktiv</string>
+			<key>other</key>
+			<string>%lld Schriften sind aktiv</string>
+		</dict>
+	</dict>
+	<key>%lld fonts were refused by macOS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schrift hat macOS abgelehnt</string>
+			<key>other</key>
+			<string>%lld Schriften hat macOS abgelehnt</string>
+		</dict>
+	</dict>
+	<key>%lld fonts aren’t in the folder any more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Schrift ist nicht mehr im Ordner</string>
+			<key>other</key>
+			<string>%lld Schriften sind nicht mehr im Ordner</string>
+		</dict>
+	</dict>
 </dict>
 </plist>
