@@ -687,3 +687,12 @@
 "Duplicates Put Away" = "Weggelegte Duplikate";
 "Copies you didn’t want any more. They still take up room here until you delete them." = "Kopien, die du nicht mehr wolltest. Sie brauchen hier Platz, bis du sie löschst.";
 "Bring Back" = "Zurückholen";
+"Clean up duplicates without losing anything." = "Räum Duplikate auf, ohne etwas zu verlieren.";
+"Clean Up Duplicates lists the folders that have the same fonts. Tick where you want to keep them, and the other copies are put away." = "«Duplikate aufräumen» zeigt die Ordner, die dieselben Schriften enthalten. Hak an, wo du sie behalten willst, und die anderen Kopien werden weggelegt.";
+"Licenses, details, favorites and collections of those copies go over to the ones that stay. You can bring everything back until you delete it for good." = "Lizenzen, Angaben, Favoriten und Sammlungen dieser Kopien gehen auf die über, die bleiben. Du kannst alles zurückholen, bis du es endgültig löschst.";
+"Right-click an entry in the sidebar to remove it. The settings have a page where you choose what the sidebar shows." = "Klick mit rechts auf einen Eintrag in der Seitenleiste, um ihn zu entfernen. In den Einstellungen wählst du, was die Seitenleiste zeigt.";
+"FastFont can open when you log in, start where you left off, or stay open when you close its window." = "FastFont kann sich beim Anmelden öffnen, dort beginnen, wo du aufgehört hast, oder offen bleiben, wenn du sein Fenster schliesst.";
+"A double-click shows the details in Compare and in Find a Font too. In the settings you can choose that it activates the font or adds it to Compare." = "Ein Doppelklick zeigt die Details auch unter «Vergleichen» und «Schrift finden». In den Einstellungen kannst du wählen, dass er die Schrift aktiviert oder zum Vergleich hinzufügt.";
+"The settings are sorted anew, with pages for appearance, the sidebar and fonts." = "Die Einstellungen sind neu sortiert, mit eigenen Seiten für Erscheinungsbild, Seitenleiste und Schriften.";
+"Normal stands out at the top of the colors." = "«Normal» steht bei den Farben gut sichtbar zuoberst.";
+"Find a Font sometimes left out your own fonts if you gave it a picture right after opening it." = "«Schrift finden» liess manchmal deine eigenen Schriften aus, wenn du gleich nach dem Öffnen ein Bild hineingegeben hast.";

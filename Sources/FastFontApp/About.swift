@@ -37,6 +37,15 @@ enum About {
 /// Newest first. The build takes the version from the first line.
 enum Releases {
     static let all: [PartApp.Release] = [
+        .init("1.3.0", day: "2027-01-01 04:26", headline: String(localized: "Clean up duplicates without losing anything."),
+              new: [String(localized: "Clean Up Duplicates lists the folders that have the same fonts. Tick where you want to keep them, and the other copies are put away."),
+                    String(localized: "Licenses, details, favorites and collections of those copies go over to the ones that stay. You can bring everything back until you delete it for good."),
+                    String(localized: "Right-click an entry in the sidebar to remove it. The settings have a page where you choose what the sidebar shows."),
+                    String(localized: "FastFont can open when you log in, start where you left off, or stay open when you close its window.")],
+              better: [String(localized: "A double-click shows the details in Compare and in Find a Font too. In the settings you can choose that it activates the font or adds it to Compare."),
+                    String(localized: "The settings are sorted anew, with pages for appearance, the sidebar and fonts."),
+                    String(localized: "Normal stands out at the top of the colors.")],
+              fixed: [String(localized: "Find a Font sometimes left out your own fonts if you gave it a picture right after opening it.")]),
         .init("1.2.0", day: "2026-12-31 19:30", headline: String(localized: "Show FastFont a picture, and it tells you which font it is."),
               new: [String(localized: "Find a Font looks for the font in a photo, a screenshot or a file. Drop it in, paste it, take part of the screen, or use the camera of your Mac or iPhone."),
                     String(localized: "It looks in your library, in all of Google Fonts and among 2,400 fonts from other shops. That happens on your Mac, without an account."),
